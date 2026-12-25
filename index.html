@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Noodle Shop - ร้านก๋วยเตี๋ยว</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF8EE;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF3E2;
+      --border: #E8D5BC;
+      --text: #2B1D12;
+      --text-muted: #735B46;
+
+      --primary: #D95D24;
+      --primary-dark: #B54716;
+      --primary-soft: #FDE8DC;
+
+      --green: #15803D;
+      --green-dark: #166534;
+      --green-soft: #DCFCE7;
+
+      --blue: #1D4ED8;
+      --blue-dark: #1E40AF;
+      --blue-soft: #DBEAFE;
+
+      --red: #BE123C;
+      --red-soft: #FFE4E6;
+
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+
+      --shadow-sm: 0 2px 6px rgba(43, 29, 18, 0.06);
+      --shadow-md: 0 6px 18px rgba(43, 29, 18, 0.10);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      touch-action: manipulation;
+      font-size: 16px;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== TOP NAV ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F07B3F, #D95D24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 24px;
+      box-shadow: 0 3px 8px rgba(217, 93, 36, 0.3);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--primary-dark);
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+      max-width: 720px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      min-height: 52px;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(217, 93, 36, 0.28);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #EF4444;
+      color: #FFF;
+    }
+
+    .nav-btn.active .badge {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+    }
+
+    .nav-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.muted {
+      opacity: 0.5;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main-container {
+      flex: 1;
+      padding: 12px 14px 20px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .two-col-page2 {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    /* ===== STEP WIZARD (PAGE 1 LEFT) ===== */
+    .step-progress {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #FFFDF9;
+      border-bottom: 1.5px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .step-pill {
+      flex: 1;
+      min-width: 68px;
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 2px solid #E5D9C8;
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .step-pill.done {
+      background: var(--green-soft);
+      border-color: #86EFAC;
+      color: var(--green-dark);
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFF;
+      transform: scale(1.03);
+    }
+
+    .step-pill:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .selection-strip {
+      padding: 10px 14px;
+      background: #FFF5E6;
+      border-bottom: 1.5px solid var(--border);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sel-chip {
+      background: #FFFFFF;
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .sel-placeholder {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .step-heading {
+      margin: 0 0 14px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-heading .step-hint {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .step-heading.compact {
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .choice-grid.cols-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .choice-btn {
+      border: 3px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 16px 12px;
+      min-height: 128px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+      position: relative;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.96);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(217, 93, 36, 0.18);
+    }
+
+    .choice-btn.multi-selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
+    }
+
+    .choice-btn.price-btn {
+      min-height: 74px;
+      padding: 8px 6px;
+      gap: 2px;
+      border-width: 2.5px;
+      border-radius: 14px;
+    }
+
+    .choice-btn.price-btn .choice-icon {
+      width: auto;
+      height: 30px;
+    }
+
+    .choice-btn.price-btn .choice-icon span {
+      font-size: 23px !important;
+      line-height: 1;
+    }
+
+    .choice-btn.price-btn .choice-label {
+      font-size: 16px;
+    }
+
+    .choice-btn.price-btn .choice-sub {
+      font-size: 13px;
+    }
+
+    .choice-btn.custom-price-btn {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      min-height: 44px;
+      padding: 5px 12px;
+      gap: 8px;
+      border-width: 2.5px;
+      border-radius: 12px;
+    }
+
+    .choice-btn.custom-price-btn .choice-icon {
+      width: auto;
+      height: auto;
+    }
+
+    .choice-btn.custom-price-btn .choice-icon span {
+      font-size: 20px !important;
+    }
+
+    .choice-btn.custom-price-btn .choice-label {
+      font-size: 16px;
+    }
+
+    .choice-btn.custom-price-btn .choice-sub {
+      font-size: 14px;
+      margin-left: 4px;
+    }
+
+    .choice-btn .check-mark {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-btn.multi-selected .check-mark,
+    .choice-btn.selected .check-mark {
+      display: flex;
+    }
+
+    .choice-icon {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-icon img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .choice-icon svg {
+      width: 64px;
+      height: 64px;
+    }
+
+    .choice-label {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .choice-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .wizard-footer {
+      margin-top: 8px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 60px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-back {
+      background: #EFE7DB;
+      color: var(--text);
+      border: 2px solid #D9C8B2;
+      min-width: 140px;
+    }
+
+    .btn-next {
+      flex: 1;
+      background: var(--primary);
+      color: #FFF;
+      box-shadow: 0 4px 12px rgba(217, 93, 36, 0.28);
+    }
+
+    .btn-confirm {
+      flex: 1;
+      background: var(--green);
+      color: #FFF;
+      font-size: 20px;
+      min-height: 54px;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.32);
+    }
+
+    .btn-reset {
+      background: #FFFFFF;
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .review-box {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #FFF9EC;
+      border: 2px dashed var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .review-price {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      white-space: nowrap;
+    }
+
+    /* ===== ORDER QUEUE LISTS ===== */
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 18px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .empty-emoji {
+      font-size: 54px;
+      display: block;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+
+    .empty-state p {
+      margin: 4px 0 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .order-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: 0.15s;
+    }
+
+    .order-card.first-in-queue {
+      border-color: var(--primary);
+      border-width: 3px;
+      background: #FFFBF4;
+      box-shadow: 0 6px 16px rgba(217, 93, 36, 0.14);
+    }
+
+    .order-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .queue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #FFF;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .order-card:not(.first-in-queue) .queue-badge {
+      background: #7A6351;
+    }
+
+    .order-time {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .order-summary-text {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.38;
+      color: var(--text);
+      margin: 6px 0 12px;
+      word-break: break-word;
+    }
+
+    .order-price-tag {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* วางปุ่มห่างกัน ป้องกันกดผิด */
+    .order-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .btn-done {
+      flex: 1;
+      background: var(--green);
+      color: #FFF;
+      min-height: 58px;
+      font-size: 20px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25);
+    }
+
+    .btn-done:active {
+      transform: scale(0.97);
+    }
+
+    .btn-cancel {
+      background: #FFFFFF;
+      color: var(--red);
+      border: 2px solid #FDA4AF;
+      min-height: 50px;
+      padding: 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    .btn-cancel:active {
+      background: var(--red-soft);
+    }
+
+    /* ===== PAGE 2 PAYMENT BUTTONS ===== */
+    .pay-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn-cash {
+      background: var(--green);
+      color: #FFF;
+      min-height: 62px;
+      font-size: 21px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.24);
+    }
+
+    .btn-transfer {
+      background: var(--blue);
+      color: #FFF;
+      min-height: 62px;
+      font-size: 21px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24);
+    }
+
+    .btn-cash:active, .btn-transfer:active {
+      transform: scale(0.97);
+    }
+
+    .paid-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-input {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      min-height: 44px;
+    }
+
+    .paid-mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 14px;
+      background: #FFFDF8;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .mini-stat {
+      text-align: center;
+      background: var(--surface-soft);
+      padding: 8px 6px;
+      border-radius: 12px;
+    }
+
+    .mini-stat .ms-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mini-stat .ms-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .paid-card {
+      background: #FAF8F5;
+      border: 1.5px solid #E5D9C8;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .paid-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .paid-badge.cash {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .paid-badge.transfer {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    /* ===== PAGE 3 DASHBOARD ===== */
+    .dash-toolbar {
+      background: #FFF;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .period-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .period-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .period-btn.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFF;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: #FFF;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.orange { border-left: 7px solid var(--primary); }
+    .kpi-card.amber { border-left: 7px solid #D97706; }
+    .kpi-card.green { border-left: 7px solid var(--green); }
+    .kpi-card.blue { border-left: 7px solid var(--blue); }
+
+    .kpi-label {
+      font-size: 15px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      height: 22px;
+      background: #F1E8DC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F07B3F, #D95D24);
+      transition: width 0.35s ease;
+      min-width: 4px;
+    }
+
+    .bar-fill.green { background: linear-gradient(90deg, #22C55E, #15803D); }
+    .bar-fill.blue { background: linear-gradient(90deg, #3B82F6, #1D4ED8); }
+    .bar-fill.amber { background: linear-gradient(90deg, #F59E0B, #B45309); }
+
+    .trend-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 200px;
+      padding: 18px 8px 6px;
+      overflow-x: auto;
+    }
+
+    .trend-col {
+      flex: 1;
+      min-width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .trend-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .trend-bar {
+      width: 100%;
+      max-width: 48px;
+      background: linear-gradient(180deg, #F07B3F, #D95D24);
+      border-radius: 8px 8px 3px 3px;
+      min-height: 6px;
+      transition: height 0.35s ease;
+    }
+
+    .trend-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ===== MODALS ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 29, 18, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .modal-header-pill.cash {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .modal-header-pill.transfer {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    .modal-header-pill.cancel {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .modal-summary {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
+      padding: 14px;
+      border-radius: 14px;
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+
+    .modal-price {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 8px 0 18px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 12px;
+    }
+
+    /* ===== NUMPAD ===== */
+    .numpad-display {
+      font-size: 40px;
+      font-weight: 800;
+      text-align: center;
+      background: var(--surface-soft);
+      border: 3px solid var(--primary);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+      min-height: 70px;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .num-key {
+      min-height: 62px;
+      font-size: 26px;
+      font-weight: 800;
+      font-family: inherit;
+      border: 2px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .num-key:active {
+      background: var(--primary-soft);
+      transform: scale(0.95);
+    }
+
+    .num-key.del {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #FDA4AF;
+    }
+
+    /* ===== TOAST & LOADING ===== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2B1D12;
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 300;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .toast-undo {
+      background: #F59E0B;
+      color: #2B1D12;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .demo-banner {
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 10px;
+      border-bottom: 1px solid #FCD34D;
+      display: none;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 248, 238, 0.85);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 400;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      gap: 10px;
+    }
+
+    .loading-overlay.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #FDE8DC;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .choice-label {
+        font-size: 20px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+      }
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        max-width: none;
+      }
+      .nav-btn {
+        font-size: 14px;
+        padding: 8px 6px;
+        min-height: 46px;
+      }
+      .two-col, .two-col-page2, .dash-grid {
+        grid-template-columns: 1fr;
+      }
+      .order-list {
+        max-height: none;
+      }
+      .choice-grid.cols-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner">
+    โหมดทดสอบบนเครื่อง (Mock Data) — กรุณาใส่ค่า SUPABASE_URL และ SUPABASE_ANON_KEY ในไฟล์ config.js เพื่อเชื่อมต่อฐานข้อมูล Supabase จริง
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🍜</div>
+      <div class="brand-text">
+        <h1>Noodle Shop</h1>
+        <span id="todayLabel">ร้านก๋วยเตี๋ยว</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="หน้าหลัก">
+      <button class="nav-btn active" data-page="1" onclick="switchPage(1)">
+        <span>1. เมนู &amp; ทำ</span>
+        <span class="badge" id="badgeTodo">0</span>
+      </button>
+      <button class="nav-btn" data-page="2" onclick="switchPage(2)">
+        <span>2. รอจ่ายเงิน</span>
+        <span class="badge" id="badgeDone">0</span>
+      </button>
+      <button class="nav-btn" data-page="3" onclick="switchPage(3)">
+        <span>3. สรุปยอด</span>
+      </button>
+    </nav>
+
+    <div class="nav-tools">
+      <button class="icon-btn" id="soundToggle" onclick="toggleSound()" title="เปิด/ปิดเสียง">🔊</button>
+      <button class="icon-btn" onclick="manualRefresh()" title="รีเฟรชข้อมูล">🔄</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== PAGE 1 ==================== -->
+    <section id="page1" class="page active">
+      <div class="two-col">
+        <!-- Left: Step-by-step Menu -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">📋 สั่งก๋วยเตี๋ยว (ทีละขั้น)</h2>
+            <button class="btn-reset" onclick="resetWizard()">เริ่มใหม่</button>
+          </div>
+
+          <div class="step-progress" id="stepProgress"></div>
+          <div class="selection-strip" id="selectionStrip">
+            <span class="sel-placeholder">กดเลือกเมนูด้านล่างทีละขั้นตอนได้เลยค่ะ</span>
+          </div>
+
+          <div class="panel-body" id="wizardBody"></div>
+        </div>
+
+        <!-- Right: Queue To Do -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">🔥 รายการที่ต้องทำ</h2>
+              <div class="panel-subtitle">สั่งก่อนอยู่บน • สั่งทีหลังอยู่ล่าง</div>
+            </div>
+            <span class="badge" id="todoCountPill" style="font-size:17px;height:34px;min-width:34px;">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="order-list" id="todoList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2 ==================== -->
+    <section id="page2" class="page">
+      <div class="two-col-page2">
+        <!-- Left: Paid Orders History -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">✅ ขายแล้ว / จ่ายเงินแล้ว</h2>
+              <div class="panel-subtitle">จ่ายหลังอยู่บน • จ่ายก่อนอยู่ล่าง</div>
+            </div>
+            <div class="paid-controls">
+              <input type="date" id="paidDatePicker" class="date-input" onchange="loadPaidByDate()">
+              <button class="btn-reset" onclick="setPaidDateToday()">วันนี้</button>
+            </div>
+          </div>
+
+          <div class="paid-mini-stats">
+            <div class="mini-stat">
+              <div class="ms-label">รวมวันนี้</div>
+              <div class="ms-val" id="paidTotalBowls">0 ชาม</div>
+            </div>
+            <div class="mini-stat">
+              <div class="ms-label">ยอดเงินรวม</div>
+              <div class="ms-val" id="paidTotalMoney">0 ฿</div>
+            </div>
+            <div class="mini-stat">
+              <div class="ms-label">เงินสด / โอน</div>
+              <div class="ms-val" id="paidSplit" style="font-size:14px;">0 / 0</div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div class="order-list" id="paidList"></div>
+          </div>
+        </div>
+
+        <!-- Right: Unpaid Done Orders -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">💰 ทำเสร็จแล้ว รอจ่ายเงิน</h2>
+              <div class="panel-subtitle">มาก่อนอยู่บน • กดเลือกวิธีจ่ายเงิน</div>
+            </div>
+            <span class="badge" id="doneCountPill" style="font-size:17px;height:34px;min-width:34px;">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="order-list" id="doneList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3 ==================== -->
+    <section id="page3" class="page">
+      <div class="dash-toolbar">
+        <div class="period-group">
+          <button class="period-btn active" data-period="day" onclick="setDashPeriod('day')">รายวัน</button>
+          <button class="period-btn" data-period="week" onclick="setDashPeriod('week')">รายสัปดาห์</button>
+          <button class="period-btn" data-period="month" onclick="setDashPeriod('month')">รายเดือน</button>
+          <button class="period-btn" data-period="year" onclick="setDashPeriod('year')">รายปี</button>
+        </div>
+        <div class="paid-controls">
+          <input type="date" id="dashDatePicker" class="date-input" onchange="loadDashboard()">
+          <button class="btn-reset" onclick="setDashToday()">วันนี้</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;font-size:18px;font-weight:700;color:var(--primary-dark);" id="dashRangeLabel">
+        สรุปข้อมูล
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card orange">
+          <div class="kpi-label">จำนวนชามที่ขายได้</div>
+          <div class="kpi-value" id="kpiBowls">0</div>
+          <div class="kpi-sub" id="kpiCancelled">ยกเลิก 0 รายการ</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">ยอดขายรวม</div>
+          <div class="kpi-value" id="kpiRevenue">0 ฿</div>
+          <div class="kpi-sub" id="kpiAvg">เฉลี่ย 0 ฿/ชาม</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">💵 เงินสด</div>
+          <div class="kpi-value" id="kpiCash">0 ฿</div>
+          <div class="kpi-sub" id="kpiCashCount">0 ชาม</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">📱 โอนเงิน</div>
+          <div class="kpi-value" id="kpiTransfer">0 ฿</div>
+          <div class="kpi-sub" id="kpiTransferCount">0 ชาม</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">🐔🐷 แยกตามประเภทเนื้อ</h3>
+            <span class="panel-subtitle">ช่วยดูว่าควรซื้อไก่หรือหมูเพิ่ม</span>
+          </div>
+          <div class="panel-body" id="chartMeat"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">🥢 แยกตามประเภทเส้น</h3>
+            <span class="panel-subtitle">เส้นไหนขายดีต้องเตรียมเพิ่ม</span>
+          </div>
+          <div class="panel-body" id="chartNoodle"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">🍲 น้ำซุป &amp; ต้มยำ</h3>
+          </div>
+          <div class="panel-body" id="chartSoup"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">🥣 ใส่ชาม / ใส่ถุง &amp; ตัวเลือก</h3>
+          </div>
+          <div class="panel-body" id="chartContainerOpts"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">📈 แนวโน้มยอดขาย (จำนวนชาม)</h3>
+        </div>
+        <div class="panel-body">
+          <div class="trend-chart" id="trendChart"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Payment Confirm Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-card">
+      <div class="modal-header-pill cash" id="payModalMethodPill">💵 เงินสด</div>
+      <div style="font-size:17px;color:var(--text-muted);font-weight:600;">กรุณาตรวจสอบและกดยืนยันรับเงิน</div>
+      <div class="modal-summary" id="payModalSummary"></div>
+      <div class="modal-price" id="payModalPrice">0 บาท</div>
+      <div class="modal-actions">
+        <button class="btn btn-back" onclick="closeModal('payModal')">กลับ</button>
+        <button class="btn btn-confirm" id="payModalConfirmBtn" onclick="confirmPayment()">✓ ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Confirm Modal -->
+  <div class="modal-backdrop" id="cancelModal">
+    <div class="modal-card">
+      <div class="modal-header-pill cancel">✕ ยกเลิกรายการ</div>
+      <div style="font-size:18px;font-weight:700;color:var(--text);">ต้องการยกเลิกรายการนี้ใช่ไหมคะ?</div>
+      <div class="modal-summary" id="cancelModalSummary"></div>
+      <div class="modal-actions" style="margin-top:16px;">
+        <button class="btn btn-back" onclick="closeModal('cancelModal')">ไม่ยกเลิก</button>
+        <button class="btn" style="background:var(--red);color:#FFF;" onclick="confirmCancel()">ยืนยันยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Price Numpad Modal -->
+  <div class="modal-backdrop" id="priceModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 12px;font-size:24px;font-weight:800;">ใส่ราคาเอง (บาท)</h3>
+      <div class="numpad-display" id="numpadDisplay">0</div>
+      <div class="numpad-grid">
+        <button class="num-key" onclick="numPress('1')">1</button>
+        <button class="num-key" onclick="numPress('2')">2</button>
+        <button class="num-key" onclick="numPress('3')">3</button>
+        <button class="num-key" onclick="numPress('4')">4</button>
+        <button class="num-key" onclick="numPress('5')">5</button>
+        <button class="num-key" onclick="numPress('6')">6</button>
+        <button class="num-key" onclick="numPress('7')">7</button>
+        <button class="num-key" onclick="numPress('8')">8</button>
+        <button class="num-key" onclick="numPress('9')">9</button>
+        <button class="num-key del" onclick="numClear()">ล้าง</button>
+        <button class="num-key" onclick="numPress('0')">0</button>
+        <button class="num-key del" onclick="numBack()">⌫</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-back" onclick="closeModal('priceModal')">ยกเลิก</button>
+        <button class="btn btn-confirm" onclick="confirmCustomPrice()">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast + Undo -->
+  <div class="toast" id="toast">
+    <span id="toastText"></span>
+    <button class="toast-undo" id="toastUndoBtn" style="display:none;" onclick="handleUndo()">ย้อนกลับ</button>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span id="loadingText">กำลังโหลดข้อมูล...</span>
+  </div>
+
+  <!-- Supabase SDK & App Config -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script>
+    // =========================================================================
+    // STATE & CONFIG (GitHub Pages + Supabase)
+    // =========================================================================
+    const APP_CFG = window.APP_CONFIG || {};
+    const SUPABASE_URL = String(APP_CFG.SUPABASE_URL || '').trim();
+    const SUPABASE_ANON_KEY = String(APP_CFG.SUPABASE_ANON_KEY || '').trim();
+    const APP_TIMEZONE = String(APP_CFG.TIMEZONE || 'Asia/Bangkok');
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const USE_SUPABASE = !!sb;
+
+    const STEP_META = [
+      { step: 1, key: 'meat', short: '1.เนื้อ', title: 'ขั้นที่ 1: เลือกประเภทก๋วยเตี๋ยว', hint: 'กดเลือก 1 อย่าง' },
+      { step: 2, key: 'noodle', short: '2.เส้น', title: 'ขั้นที่ 2: เลือกเส้น', hint: 'กดเลือก 1 อย่าง' },
+      { step: 3, key: 'broth', short: '3.น้ำ', title: 'ขั้นที่ 3: เลือกน้ำซุป', hint: 'กดเลือก 1 อย่าง' },
+      { step: 4, key: 'tomyum', short: '4.ต้มยำ', title: 'ขั้นที่ 4: ต้มยำ หรือ ไม่ต้มยำ', hint: 'กดเลือก 1 อย่าง' },
+      { step: 5, key: 'option', short: '5.เพิ่มเติม', title: 'ขั้นที่ 5: ตัวเลือกเพิ่มเติม', hint: 'เลือกได้หลายอย่าง' },
+      { step: 6, key: 'container', short: '6.ภาชนะ', title: 'ขั้นที่ 6: ใส่ชาม หรือ ใส่ถุง', hint: 'กดเลือก 1 อย่าง' },
+      { step: 7, key: 'price', short: '7.ราคา', title: 'ขั้นที่ 7: เลือกราคา แล้วกดยืนยัน', hint: 'เลือกแล้วกดยืนยัน' }
+    ];
+
+    const DEFAULT_MENU = [
+      { step: 1, category: 'meat', name: 'ก๋วยเตี๋ยวไก่', icon: 'chicken', price: null },
+      { step: 1, category: 'meat', name: 'ก๋วยเตี๋ยวหมู', icon: 'pork', price: null },
+      { step: 2, category: 'noodle', name: 'เส้นเล็ก', icon: 'noodle_thin', price: null },
+      { step: 2, category: 'noodle', name: 'เส้นใหญ่', icon: 'noodle_wide', price: null },
+      { step: 2, category: 'noodle', name: 'หมี่ขาว', icon: 'noodle_rice', price: null },
+      { step: 2, category: 'noodle', name: 'หมี่เหลือง', icon: 'noodle_egg', price: null },
+      { step: 2, category: 'noodle', name: 'วุ้นเส้น', icon: 'noodle_glass', price: null },
+      { step: 2, category: 'noodle', name: 'เส้นมาม่า', icon: 'noodle_mama', price: null },
+      { step: 3, category: 'broth', name: 'น้ำใส', icon: 'broth_clear', price: null },
+      { step: 3, category: 'broth', name: 'น้ำดำ', icon: 'broth_dark', price: null },
+      { step: 4, category: 'tomyum', name: 'ไม่ต้มยำ', icon: 'normal_soup', price: null },
+      { step: 4, category: 'tomyum', name: 'ต้มยำ', icon: 'tomyum', price: null },
+      { step: 5, category: 'option', name: 'ไม่เลือก', icon: 'opt_none', price: null },
+      { step: 5, category: 'option', name: 'ไม่ผัก', icon: 'opt_noveg', price: null },
+      { step: 5, category: 'option', name: 'ไม่งอก', icon: 'opt_nosprout', price: null },
+      { step: 5, category: 'option', name: 'เพิ่มเส้น', icon: 'opt_extranoodle', price: null },
+      { step: 5, category: 'option', name: 'ลูกชิ้นล้วน', icon: 'opt_meatball', price: null },
+      { step: 6, category: 'container', name: 'ใส่ชาม', icon: 'bowl', price: null },
+      { step: 6, category: 'container', name: 'ใส่ถุง', icon: 'bag', price: null },
+      { step: 7, category: 'price', name: 'ธรรมดา', icon: 'price_40', price: 40 },
+      { step: 7, category: 'price', name: 'พิเศษ', icon: 'price_45', price: 45 },
+      { step: 7, category: 'price', name: '50 บาท', icon: 'price_50', price: 50 },
+      { step: 7, category: 'price', name: '55 บาท', icon: 'price_55', price: 55 }
+    ];
+
+    let state = {
+      today: localTodayStr(),
+      menu: DEFAULT_MENU.slice(),
+      todoOrders: [],
+      doneOrders: [],
+      paidOrders: [],
+      currentPage: 1,
+      currentStep: 1,
+      draft: emptyDraft(),
+      dashPeriod: 'day',
+      soundEnabled: true,
+      pendingPay: null,
+      pendingCancel: null,
+      customPriceBuf: '',
+      lastUndo: null
+    };
+
+    let toastTimer = null;
+
+    function emptyDraft() {
+      return {
+        meat: '',
+        noodle: '',
+        broth: '',
+        tomyum: '',
+        options: [],
+        container: '',
+        priceLabel: '',
+        price: null
+      };
+    }
+
+    function localTodayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function localTimeStr() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+    }
+
+    function shortTime(t) {
+      return t ? String(t).slice(0, 5) + ' น.' : '';
+    }
+
+    function formatThaiDateLabel(dateStr) {
+      if (!dateStr) return '';
+      const p = dateStr.split('-').map(Number);
+      if (p.length !== 3) return dateStr;
+      const m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return p[2] + ' ' + m[p[1] - 1] + ' ' + (p[0] + 543);
+    }
+
+    // =========================================================================
+    // AUDIO FEEDBACK (Web Audio API - No external files)
+    // =========================================================================
+    let audioCtx = null;
+    function playBeep(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'confirm') {
+          osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.23);
+        } else if (type === 'done') {
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.26);
+        } else {
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('soundToggle');
+      btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+      btn.classList.toggle('muted', !state.soundEnabled);
+    }
+
+    // =========================================================================
+    // CRISP SVG ILLUSTRATIONS (Loads instantly, never breaks)
+    // =========================================================================
+    function getMenuGraphic(item) {
+      if (item.imageUrl) {
+        return `<img src="${escapeAttr(item.imageUrl)}" alt="${escapeAttr(item.name)}" onerror="this.style.display='none'">`;
+      }
+      const key = item.icon || '';
+      const map = {
+        chicken: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#FDE68A" stroke="#D97706" stroke-width="3"/><path d="M18 35c0-8 28-8 28 0" fill="#FFFBEB"/><path d="M22 33c3-4 6 4 10 0s7 4 10 0" fill="none" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="24" rx="10" ry="7" fill="#D97706"/><circle cx="36" cy="22" r="2" fill="#FFF"/><path d="M10 35h44c-2 13-11 20-22 20S12 48 10 35z" fill="#EA580C" stroke="#9A3412" stroke-width="2.5"/><path d="M22 44h20" stroke="#FED7AA" stroke-width="3" stroke-linecap="round"/></svg>`,
+        pork: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#FECDD3" stroke="#BE123C" stroke-width="3"/><path d="M18 35c0-8 28-8 28 0" fill="#FFF1F2"/><circle cx="25" cy="27" r="6" fill="#F43F5E"/><circle cx="39" cy="27" r="6" fill="#E11D48"/><circle cx="32" cy="22" r="5" fill="#FDA4AF"/><path d="M10 35h44c-2 13-11 20-22 20S12 48 10 35z" fill="#BE123C" stroke="#881337" stroke-width="2.5"/><path d="M22 44h20" stroke="#FFE4E6" stroke-width="3" stroke-linecap="round"/></svg>`,
+        noodle_thin: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2.5"/><path d="M16 20h32M16 27h32M16 34h32M16 41h32" stroke="#D97706" stroke-width="3" stroke-linecap="round"/><path d="M20 48h24" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        noodle_wide: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FEFCE8" stroke="#FDE047" stroke-width="2.5"/><rect x="14" y="16" width="36" height="8" rx="4" fill="#EAB308"/><rect x="14" y="28" width="36" height="8" rx="4" fill="#FACC15"/><rect x="14" y="40" width="36" height="8" rx="4" fill="#EAB308"/></svg>`,
+        noodle_rice: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><path d="M16 20c8-4 24 4 32 0M16 28c8-4 24 4 32 0M16 36c8-4 24 4 32 0M16 44c8-4 24 4 32 0" fill="none" stroke="#64748B" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+        noodle_egg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FEF9C3" stroke="#FACC15" stroke-width="2.5"/><path d="M14 22c4-5 8 5 12 0s8 5 12 0 8 5 12 0M14 32c4-5 8 5 12 0s8 5 12 0 8 5 12 0M14 42c4-5 8 5 12 0s8 5 12 0 8 5 12 0" fill="none" stroke="#CA8A04" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        noodle_glass: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#ECFEFF" stroke="#67E8F9" stroke-width="2.5"/><path d="M16 22c6-6 12 6 18 0s10 6 14 0M16 34c6-6 12 6 18 0s10 6 14 0M16 45c6-5 12 5 18 0s10 5 14 0" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 2"/></svg>`,
+        noodle_mama: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FFF7ED" stroke="#FB923C" stroke-width="2.5"/><path d="M13 21c3-5 6 5 9 0s6 5 9 0 6 5 9 0 6 5 11 0" fill="none" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round"/><path d="M13 32c3-5 6 5 9 0s6 5 9 0 6 5 9 0 6 5 11 0" fill="none" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round"/><path d="M13 43c3-5 6 5 9 0s6 5 9 0 6 5 9 0 6 5 11 0" fill="none" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+        broth_clear: `<svg viewBox="0 0 64 64"><path d="M10 30h44c-2 16-11 24-22 24S12 46 10 30z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><ellipse cx="32" cy="30" rx="22" ry="7" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8M42 18c0-4 4-4 4-8" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/></svg>`,
+        broth_dark: `<svg viewBox="0 0 64 64"><path d="M10 30h44c-2 16-11 24-22 24S12 46 10 30z" fill="#78350F" stroke="#451A03" stroke-width="3"/><ellipse cx="32" cy="30" rx="22" ry="7" fill="#92400E" stroke="#451A03" stroke-width="2.5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8M42 18c0-4 4-4 4-8" fill="none" stroke="#D97706" stroke-width="3" stroke-linecap="round"/></svg>`,
+        normal_soup: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#DCFCE7" stroke="#16A34A" stroke-width="3"/><path d="M20 34l8 8 16-18" fill="none" stroke="#15803D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        tomyum: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/><path d="M32 14c7 8 13 14 13 22a13 13 0 0 1-26 0c0-6 3-11 7-15 0 4 2 6 4 6-1-5 0-9 2-13z" fill="#EF4444"/><path d="M32 30c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#FACC15"/></svg>`,
+        opt_none: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="3"/><path d="M22 32h20" stroke="#6B7280" stroke-width="5" stroke-linecap="round"/></svg>`,
+        opt_noveg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#ECFDF5" stroke="#10B981" stroke-width="3"/><path d="M22 40c0-12 10-20 20-18-2 12-10 20-20 18z" fill="#22C55E"/><path d="M18 18l28 28" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/></svg>`,
+        opt_nosprout: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FFFBEB" stroke="#D97706" stroke-width="3"/><path d="M28 44c0-10 2-16 8-22" fill="none" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="21" rx="5" ry="3.5" fill="#EAB308"/><path d="M18 18l28 28" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/></svg>`,
+        opt_extranoodle: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FEF3C7" stroke="#EA580C" stroke-width="3"/><path d="M32 18v28M18 32h28" stroke="#D95D24" stroke-width="6" stroke-linecap="round"/></svg>`,
+        opt_meatball: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FFE4E6" stroke="#BE123C" stroke-width="3"/><circle cx="24" cy="36" r="8" fill="#E11D48"/><circle cx="40" cy="36" r="8" fill="#F43F5E"/><circle cx="32" cy="24" r="8" fill="#FB7185"/></svg>`,
+        bowl: `<svg viewBox="0 0 64 64"><path d="M8 28h48c-2 17-12 26-24 26S10 45 8 28z" fill="#D95D24" stroke="#9A3412" stroke-width="3"/><rect x="18" y="52" width="28" height="6" rx="3" fill="#9A3412"/><path d="M18 22h28M22 16h20" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/></svg>`,
+        bag: `<svg viewBox="0 0 64 64"><path d="M22 22c0-7 20-7 20 0" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/><path d="M16 22h32l4 32H12l4-32z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/><path d="M24 38c4 4 12 4 16 0" fill="none" stroke="#0369A1" stroke-width="3" stroke-linecap="round"/></svg>`,
+        price_40: `<span style="font-size:34px;font-weight:800;color:#D95D24;">40฿</span>`,
+        price_45: `<span style="font-size:34px;font-weight:800;color:#B45309;">45฿</span>`,
+        price_50: `<span style="font-size:34px;font-weight:800;color:#15803D;">50฿</span>`,
+        price_55: `<span style="font-size:34px;font-weight:800;color:#1D4ED8;">55฿</span>`,
+        custom_price: `<span style="font-size:38px;">⌨️</span>`
+      };
+      return map[key] || `<span style="font-size:38px;">🍜</span>`;
+    }
+
+    // =========================================================================
+    // SUMMARY BUILDER (Matches Code.gs exactly)
+    // =========================================================================
+    function buildSummary(order) {
+      const parts = [];
+      if (order.meat) parts.push(order.meat);
+      if (order.noodle) parts.push(order.noodle);
+      if (order.broth) parts.push(order.broth);
+      if (order.tomyum && order.tomyum !== 'ไม่ต้มยำ') parts.push(order.tomyum);
+      (order.options || []).forEach(o => {
+        if (o && o !== 'ไม่เลือก') parts.push(o);
+      });
+      if (order.container) parts.push(order.container);
+      if (order.priceLabel) parts.push(order.priceLabel);
+      return parts.join(' ');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // DATA LAYER (Supabase OR Local Mock Storage)
+    // =========================================================================
+    const MOCK_KEY = 'noodle_shop_web_mock_orders_v1';
+
+    function getThaiNowParts() {
+      const now = new Date();
+      const dateParts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: APP_TIMEZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(now);
+      const timeParts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: APP_TIMEZONE,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+      const getPart = (parts, type) => (parts.find(p => p.type === type) || {}).value || '00';
+      return {
+        date: `${getPart(dateParts, 'year')}-${getPart(dateParts, 'month')}-${getPart(dateParts, 'day')}`,
+        time: `${getPart(timeParts, 'hour')}:${getPart(timeParts, 'minute')}:${getPart(timeParts, 'second')}`,
+        compact: `${getPart(dateParts, 'year')}${getPart(dateParts, 'month')}${getPart(dateParts, 'day')}-${getPart(timeParts, 'hour')}${getPart(timeParts, 'minute')}${getPart(timeParts, 'second')}`
+      };
+    }
+
+    function mapDbOrder(row) {
+      return {
+        orderId: row.order_id,
+        queueNo: Number(row.queue_no || 0),
+        orderDate: String(row.order_date || '').slice(0, 10),
+        orderTime: String(row.order_time || ''),
+        meat: row.meat || '',
+        noodle: row.noodle || '',
+        broth: row.broth || '',
+        tomyum: row.tomyum || 'ไม่ต้มยำ',
+        options: Array.isArray(row.options) ? row.options : [],
+        container: row.container || '',
+        priceLabel: row.price_label || '',
+        price: Number(row.price || 0),
+        displaySummary: row.display_summary || '',
+        status: String(row.status || 'TODO').toUpperCase(),
+        doneTime: row.done_time || '',
+        paidTime: row.paid_time || '',
+        paymentMethod: row.payment_method || ''
+      };
+    }
+
+    function mapDbMenu(row) {
+      return {
+        step: Number(row.step),
+        category: row.category || '',
+        name: row.name || '',
+        icon: row.icon || '',
+        price: row.price === null || row.price === undefined ? null : Number(row.price),
+        sortOrder: Number(row.sort_order || 999),
+        imageUrl: row.image_url || ''
+      };
+    }
+
+    function loadMockAll() {
+      try {
+        const raw = localStorage.getItem(MOCK_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function saveMockAll(list) {
+      try { localStorage.setItem(MOCK_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function showLoading(show, text) {
+      const el = document.getElementById('loadingOverlay');
+      document.getElementById('loadingText').textContent = text || 'กำลังโหลดข้อมูล...';
+      el.classList.toggle('show', !!show);
+    }
+
+    async function fetchActiveOrdersFromSupabase(paidDate) {
+      const [todoRes, doneRes, paidRes] = await Promise.all([
+        sb.from('orders')
+          .select('*')
+          .eq('status', 'TODO')
+          .order('order_date', { ascending: true })
+          .order('order_time', { ascending: true })
+          .order('queue_no', { ascending: true }),
+        sb.from('orders')
+          .select('*')
+          .eq('status', 'DONE')
+          .order('order_date', { ascending: true })
+          .order('done_time', { ascending: true })
+          .order('queue_no', { ascending: true }),
+        sb.from('orders')
+          .select('*')
+          .eq('status', 'PAID')
+          .eq('order_date', paidDate)
+          .order('order_date', { ascending: false })
+          .order('paid_time', { ascending: false })
+          .order('queue_no', { ascending: false })
+      ]);
+
+      if (todoRes.error) throw todoRes.error;
+      if (doneRes.error) throw doneRes.error;
+      if (paidRes.error) throw paidRes.error;
+
+      return {
+        todoOrders: (todoRes.data || []).map(mapDbOrder),
+        doneOrders: (doneRes.data || []).map(mapDbOrder),
+        paidOrders: (paidRes.data || []).map(mapDbOrder)
+      };
+    }
+
+    async function initApp() {
+      const thaiNow = getThaiNowParts();
+      state.today = thaiNow.date;
+      document.getElementById('paidDatePicker').value = state.today;
+      document.getElementById('dashDatePicker').value = state.today;
+      document.getElementById('todayLabel').textContent = 'วันที่ ' + formatThaiDateLabel(state.today);
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังเชื่อมต่อ Supabase...');
+        try {
+          const [menuRes, ordersRes] = await Promise.all([
+            sb.from('menu_options')
+              .select('*')
+              .eq('active', true)
+              .order('step', { ascending: true })
+              .order('sort_order', { ascending: true }),
+            fetchActiveOrdersFromSupabase(state.today)
+          ]);
+
+          if (menuRes.error) throw menuRes.error;
+
+          state.menu = (menuRes.data && menuRes.data.length)
+            ? menuRes.data.map(mapDbMenu)
+            : DEFAULT_MENU.slice();
+          state.todoOrders = ordersRes.todoOrders;
+          state.doneOrders = ordersRes.doneOrders;
+          state.paidOrders = ordersRes.paidOrders;
+          showLoading(false);
+          renderAll();
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase init error:', err);
+          showToast('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + (err.message || err));
+          renderAll();
+        }
+      } else {
+        document.getElementById('demoBanner').style.display = 'block';
+        const all = loadMockAll();
+        syncLocalFromAll(all, state.today);
+        renderAll();
+      }
+    }
+
+    function syncLocalFromAll(all, paidDate) {
+      state.todoOrders = all
+        .filter(o => o.status === 'TODO')
+        .sort((a, b) => (a.orderDate + ' ' + a.orderTime).localeCompare(b.orderDate + ' ' + b.orderTime) || (a.queueNo - b.queueNo));
+      state.doneOrders = all
+        .filter(o => o.status === 'DONE')
+        .sort((a, b) => (a.orderDate + ' ' + (a.doneTime || a.orderTime)).localeCompare(b.orderDate + ' ' + (b.doneTime || b.orderTime)) || (a.queueNo - b.queueNo));
+      state.paidOrders = all
+        .filter(o => o.status === 'PAID' && o.orderDate === paidDate)
+        .sort((a, b) => (b.orderDate + ' ' + (b.paidTime || b.orderTime)).localeCompare(a.orderDate + ' ' + (a.paidTime || a.orderTime)) || (b.queueNo - a.queueNo));
+    }
+
+    async function manualRefresh() {
+      playBeep('tap');
+      const paidDate = document.getElementById('paidDatePicker').value || state.today;
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังอัปเดต...');
+        try {
+          const ordersRes = await fetchActiveOrdersFromSupabase(paidDate);
+          state.todoOrders = ordersRes.todoOrders;
+          state.doneOrders = ordersRes.doneOrders;
+          state.paidOrders = ordersRes.paidOrders;
+          showLoading(false);
+          renderAll();
+          if (state.currentPage === 3) loadDashboard();
+          showToast('อัปเดตข้อมูลล่าสุดแล้ว');
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase refresh error:', err);
+          showToast('รีเฟรชไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        syncLocalFromAll(loadMockAll(), paidDate);
+        renderAll();
+        if (state.currentPage === 3) loadDashboard();
+        showToast('อัปเดตข้อมูลแล้ว');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchPage(num) {
+      playBeep('tap');
+      state.currentPage = num;
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page' + num).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.page) === num);
+      });
+      if (num === 2) {
+        renderPage2();
+      } else if (num === 3) {
+        loadDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      updateBadges();
+      renderWizard();
+      renderTodoList();
+      renderPage2();
+    }
+
+    function updateBadges() {
+      const todoCount = state.todoOrders.length;
+      const doneCount = state.doneOrders.length;
+      document.getElementById('badgeTodo').textContent = todoCount;
+      document.getElementById('todoCountPill').textContent = todoCount;
+      document.getElementById('badgeDone').textContent = doneCount;
+      document.getElementById('doneCountPill').textContent = doneCount;
+    }
+
+    // =========================================================================
+    // PAGE 1: STEP-BY-STEP WIZARD
+    // =========================================================================
+    function renderWizard() {
+      // Progress pills
+      const progEl = document.getElementById('stepProgress');
+      progEl.innerHTML = STEP_META.map(m => {
+        const isCurrent = state.currentStep === m.step;
+        const isDone = isStepCompleted(m.step);
+        const cls = ['step-pill', isCurrent ? 'active' : (isDone ? 'done' : '')].join(' ');
+        const canClick = isDone || m.step <= getMaxReachableStep();
+        return `<button class="${cls}" ${canClick ? '' : 'disabled'} onclick="goToStep(${m.step})">${m.short}</button>`;
+      }).join('');
+
+      // Live summary strip
+      const stripEl = document.getElementById('selectionStrip');
+      const chips = [];
+      if (state.draft.meat) chips.push(state.draft.meat);
+      if (state.draft.noodle) chips.push(state.draft.noodle);
+      if (state.draft.broth) chips.push(state.draft.broth);
+      if (state.draft.tomyum) chips.push(state.draft.tomyum);
+      if (state.draft.options.length > 0) chips.push(state.draft.options.join(', '));
+      if (state.draft.container) chips.push(state.draft.container);
+      if (state.draft.price !== null) chips.push(state.draft.priceLabel + ' (' + state.draft.price + '฿)');
+
+      stripEl.innerHTML = chips.length
+        ? chips.map(c => `<span class="sel-chip">${escapeHtml(c)}</span>`).join('')
+        : `<span class="sel-placeholder">กดเลือกเมนูด้านล่างทีละขั้นตอนได้เลยค่ะ</span>`;
+
+      // Step body
+      const meta = STEP_META[state.currentStep - 1];
+      const items = state.menu.filter(i => Number(i.step) === state.currentStep);
+      const bodyEl = document.getElementById('wizardBody');
+
+      let gridClass = 'choice-grid';
+      if (state.currentStep === 2 || state.currentStep === 5) {
+        gridClass = 'choice-grid cols-3';
+      } else if (state.currentStep === 7) {
+        gridClass = 'choice-grid cols-4';
+      }
+
+      const headingClass = state.currentStep === 7 ? 'step-heading compact' : 'step-heading';
+      let html = `<h3 class="${headingClass}"><span>${meta.title}</span><span class="step-hint">${meta.hint}</span></h3>`;
+      html += `<div class="${gridClass}">`;
+
+      items.forEach(item => {
+        if (state.currentStep === 5) {
+          const isSel = state.draft.options.indexOf(item.name) !== -1;
+          html += `
+            <button class="choice-btn ${isSel ? 'multi-selected' : ''}" onclick="toggleOption('${escapeAttr(item.name)}')">
+              <span class="check-mark">✓</span>
+              <div class="choice-icon">${getMenuGraphic(item)}</div>
+              <div class="choice-label">${escapeHtml(item.name)}</div>
+            </button>`;
+        } else if (state.currentStep === 7) {
+          const isSel = state.draft.price === Number(item.price) && state.draft.priceLabel === item.name;
+          html += `
+            <button class="choice-btn price-btn ${isSel ? 'selected' : ''}" onclick="selectPrice('${escapeAttr(item.name)}', ${Number(item.price)})">
+              <span class="check-mark">✓</span>
+              <div class="choice-icon">${getMenuGraphic(item)}</div>
+              <div class="choice-label">${escapeHtml(item.name)}</div>
+              <div class="choice-sub">${Number(item.price)} บาท</div>
+            </button>`;
+        } else {
+          const isSel = state.draft[meta.key] === item.name;
+          html += `
+            <button class="choice-btn ${isSel ? 'selected' : ''}" onclick="selectSingle('${meta.key}', '${escapeAttr(item.name)}')">
+              <span class="check-mark">✓</span>
+              <div class="choice-icon">${getMenuGraphic(item)}</div>
+              <div class="choice-label">${escapeHtml(item.name)}</div>
+            </button>`;
+        }
+      });
+
+      // ปุ่มราคาอื่นๆ ในขั้นที่ 7
+      if (state.currentStep === 7) {
+        const isCustom = state.draft.price !== null && !items.some(i => Number(i.price) === state.draft.price && i.name === state.draft.priceLabel);
+        html += `
+          <button class="choice-btn custom-price-btn ${isCustom ? 'selected' : ''}" onclick="openCustomPriceModal()">
+            <span class="check-mark">✓</span>
+            <div class="choice-icon">${getMenuGraphic({ icon: 'custom_price' })}</div>
+            <div class="choice-label">ราคาอื่นๆ (ใส่ราคาเอง)</div>
+            <div class="choice-sub">${isCustom ? '• ' + state.draft.price + ' บาท' : ''}</div>
+          </button>`;
+      }
+
+      html += `</div>`;
+
+      // กล่องสรุปก่อนยืนยัน ในขั้นที่ 7
+      if (state.currentStep === 7 && state.draft.price !== null) {
+        const previewSummary = buildSummary(state.draft);
+        html += `
+          <div class="review-box">
+            <div>
+              <div style="font-size:13px;color:var(--text-muted);font-weight:700;">สรุปรายการที่จะสั่ง:</div>
+              <div class="review-text">${escapeHtml(previewSummary)}</div>
+            </div>
+            <div class="review-price">${state.draft.price} ฿</div>
+          </div>`;
+      }
+
+      // ปุ่มย้อนกลับ / ถัดไป / ยืนยัน
+      html += `<div class="wizard-footer">`;
+      if (state.currentStep > 1) {
+        html += `<button class="btn btn-back" onclick="prevStep()">← ย้อนกลับ</button>`;
+      } else {
+        html += `<div></div>`;
+      }
+
+      if (state.currentStep === 5) {
+        html += `<button class="btn btn-next" onclick="nextFromOptions()">ถัดไป →</button>`;
+      } else if (state.currentStep === 7) {
+        html += `<button class="btn btn-confirm" ${state.draft.price === null ? 'disabled' : ''} onclick="submitOrder()">✓ ยืนยันสั่งอาหาร</button>`;
+      }
+      html += `</div>`;
+
+      bodyEl.innerHTML = html;
+    }
+
+    function isStepCompleted(step) {
+      if (step === 1) return !!state.draft.meat;
+      if (step === 2) return !!state.draft.noodle;
+      if (step === 3) return !!state.draft.broth;
+      if (step === 4) return !!state.draft.tomyum;
+      if (step === 5) return state.draft.options.length > 0;
+      if (step === 6) return !!state.draft.container;
+      if (step === 7) return state.draft.price !== null;
+      return false;
+    }
+
+    function getMaxReachableStep() {
+      for (let s = 1; s <= 7; s++) {
+        if (!isStepCompleted(s)) return s;
+      }
+      return 7;
+    }
+
+    function goToStep(step) {
+      playBeep('tap');
+      state.currentStep = step;
+      renderWizard();
+    }
+
+    function prevStep() {
+      if (state.currentStep > 1) {
+        playBeep('tap');
+        state.currentStep -= 1;
+        renderWizard();
+      }
+    }
+
+    function selectSingle(key, val) {
+      playBeep('tap');
+      state.draft[key] = val;
+      if (state.currentStep < 7) {
+        state.currentStep += 1;
+      }
+      renderWizard();
+    }
+
+    function toggleOption(name) {
+      playBeep('tap');
+      if (name === 'ไม่เลือก') {
+        state.draft.options = ['ไม่เลือก'];
+        state.currentStep = 6;
+      } else {
+        state.draft.options = state.draft.options.filter(o => o !== 'ไม่เลือก');
+        const idx = state.draft.options.indexOf(name);
+        if (idx >= 0) {
+          state.draft.options.splice(idx, 1);
+        } else {
+          state.draft.options.push(name);
+        }
+      }
+      renderWizard();
+    }
+
+    function nextFromOptions() {
+      playBeep('tap');
+      if (state.draft.options.length === 0) {
+        state.draft.options = ['ไม่เลือก'];
+      }
+      state.currentStep = 6;
+      renderWizard();
+    }
+
+    function selectPrice(label, price) {
+      playBeep('tap');
+      state.draft.priceLabel = label;
+      state.draft.price = Number(price);
+      renderWizard();
+    }
+
+    function resetWizard() {
+      playBeep('tap');
+      state.draft = emptyDraft();
+      state.currentStep = 1;
+      renderWizard();
+    }
+
+    // Custom Price Numpad
+    function openCustomPriceModal() {
+      playBeep('tap');
+      state.customPriceBuf = '';
+      document.getElementById('numpadDisplay').textContent = '0';
+      document.getElementById('priceModal').classList.add('open');
+    }
+
+    function numPress(digit) {
+      playBeep('tap');
+      if (state.customPriceBuf.length >= 4) return;
+      if (state.customPriceBuf === '' && digit === '0') return;
+      state.customPriceBuf += digit;
+      document.getElementById('numpadDisplay').textContent = state.customPriceBuf || '0';
+    }
+
+    function numBack() {
+      playBeep('tap');
+      state.customPriceBuf = state.customPriceBuf.slice(0, -1);
+      document.getElementById('numpadDisplay').textContent = state.customPriceBuf || '0';
+    }
+
+    function numClear() {
+      playBeep('tap');
+      state.customPriceBuf = '';
+      document.getElementById('numpadDisplay').textContent = '0';
+    }
+
+    function confirmCustomPrice() {
+      const val = Number(state.customPriceBuf);
+      if (!val || val <= 0) {
+        showToast('กรุณาใส่ราคามากกว่า 0 บาท');
+        return;
+      }
+      playBeep('tap');
+      state.draft.priceLabel = val + ' บาท';
+      state.draft.price = val;
+      closeModal('priceModal');
+      renderWizard();
+    }
+
+    // =========================================================================
+    // SUBMIT ORDER
+    // =========================================================================
+    async function submitOrder() {
+      if (state.draft.price === null) return;
+      const thaiNow = getThaiNowParts();
+      const filteredOpts = state.draft.options.slice().filter(o => o && o !== 'ไม่เลือก');
+      const payload = {
+        meat: state.draft.meat,
+        noodle: state.draft.noodle,
+        broth: state.draft.broth,
+        tomyum: state.draft.tomyum || 'ไม่ต้มยำ',
+        options: filteredOpts,
+        container: state.draft.container,
+        priceLabel: state.draft.priceLabel,
+        price: Number(state.draft.price)
+      };
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังบันทึกรายการ...');
+        try {
+          // หาเลขคิวล่าสุดของวันนี้
+          const { data: qData, error: qErr } = await sb
+            .from('orders')
+            .select('queue_no')
+            .eq('order_date', thaiNow.date)
+            .order('queue_no', { ascending: false })
+            .limit(1);
+          if (qErr) throw qErr;
+
+          const queueNo = (qData && qData.length > 0 ? Number(qData[0].queue_no || 0) : 0) + 1;
+          const orderId = 'ND-' + thaiNow.compact + '-' + String(queueNo).padStart(3, '0');
+          const summary = buildSummary(payload);
+
+          const { data: inserted, error: insErr } = await sb
+            .from('orders')
+            .insert({
+              order_id: orderId,
+              queue_no: queueNo,
+              order_date: thaiNow.date,
+              order_time: thaiNow.time,
+              meat: payload.meat,
+              noodle: payload.noodle,
+              broth: payload.broth,
+              tomyum: payload.tomyum,
+              options: filteredOpts,
+              container: payload.container,
+              price_label: payload.priceLabel,
+              price: payload.price,
+              display_summary: summary,
+              status: 'TODO',
+              done_time: '',
+              paid_time: '',
+              payment_method: ''
+            })
+            .select()
+            .single();
+
+          if (insErr) throw insErr;
+
+          const newOrder = mapDbOrder(inserted);
+          state.today = thaiNow.date;
+          state.todoOrders.push(newOrder);
+          playBeep('confirm');
+          state.draft = emptyDraft();
+          state.currentStep = 1;
+          showLoading(false);
+          renderAll();
+          showToast('เพิ่มคิว #' + newOrder.queueNo + ' เรียบร้อยแล้ว');
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase insert error:', err);
+          showToast('บันทึกไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const all = loadMockAll();
+        const today = thaiNow.date;
+        const maxQ = all.filter(o => o.orderDate === today).reduce((m, o) => Math.max(m, o.queueNo || 0), 0);
+        const queueNo = maxQ + 1;
+        const newOrder = {
+          orderId: 'MOCK-' + Date.now() + '-' + queueNo,
+          queueNo: queueNo,
+          orderDate: today,
+          orderTime: thaiNow.time,
+          meat: payload.meat,
+          noodle: payload.noodle,
+          broth: payload.broth,
+          tomyum: payload.tomyum,
+          options: filteredOpts,
+          container: payload.container,
+          priceLabel: payload.priceLabel,
+          price: payload.price,
+          displaySummary: buildSummary(payload),
+          status: 'TODO',
+          doneTime: '',
+          paidTime: '',
+          paymentMethod: ''
+        };
+        all.push(newOrder);
+        saveMockAll(all);
+        syncLocalFromAll(all, document.getElementById('paidDatePicker').value || today);
+        playBeep('confirm');
+        state.draft = emptyDraft();
+        state.currentStep = 1;
+        renderAll();
+        showToast('เพิ่มคิว #' + queueNo + ' เรียบร้อยแล้ว');
+      }
+    }
+
+    // =========================================================================
+    // PAGE 1 RIGHT: TODO LIST
+    // =========================================================================
+    function renderTodoList() {
+      const container = document.getElementById('todoList');
+      if (state.todoOrders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-emoji">🍜</span>
+            <p>ยังไม่มีรายการที่ต้องทำ</p>
+            <span style="font-size:14px;">กดสั่งจากเมนูด้านซ้ายได้เลยค่ะ</span>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.todoOrders.map((o, idx) => {
+        const summary = o.displaySummary || buildSummary(o);
+        const isFirst = idx === 0;
+        return `
+          <div class="order-card ${isFirst ? 'first-in-queue' : ''}">
+            <div class="order-card-top">
+              <span class="queue-badge">${isFirst ? '▶ ทำชามนี้ก่อน ' : ''}คิว #${o.queueNo}</span>
+              <span class="order-time">สั่ง ${shortTime(o.orderTime)}</span>
+            </div>
+            <div class="order-summary-text">${escapeHtml(summary)}</div>
+            <div class="order-actions">
+              <button class="btn-done" onclick="markDone('${escapeAttr(o.orderId)}')">
+                ✓ ทำเสร็จแล้ว
+              </button>
+              <button class="btn-cancel" onclick="openCancelModal('${escapeAttr(o.orderId)}')">
+                ✕ ยกเลิก
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function markDone(orderId) {
+      const order = state.todoOrders.find(o => o.orderId === orderId);
+      if (!order) return;
+      const thaiNow = getThaiNowParts();
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังย้ายไปหน้ารอจ่ายเงิน...');
+        try {
+          const { data, error } = await sb
+            .from('orders')
+            .update({ status: 'DONE', done_time: thaiNow.time })
+            .eq('order_id', orderId)
+            .select()
+            .single();
+          if (error) throw error;
+
+          state.todoOrders = state.todoOrders.filter(o => o.orderId !== orderId);
+          state.doneOrders.push(mapDbOrder(data));
+          state.lastUndo = { orderId: orderId, targetStatus: 'TODO' };
+          playBeep('done');
+          showLoading(false);
+          renderAll();
+          showToast('คิว #' + order.queueNo + ' เสร็จแล้ว ย้ายไปหน้า 2', true);
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase markDone error:', err);
+          showToast('อัปเดตไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const all = loadMockAll();
+        const target = all.find(o => o.orderId === orderId);
+        if (target) {
+          target.status = 'DONE';
+          target.doneTime = thaiNow.time;
+        }
+        saveMockAll(all);
+        syncLocalFromAll(all, document.getElementById('paidDatePicker').value || state.today);
+        state.lastUndo = { orderId: orderId, targetStatus: 'TODO' };
+        playBeep('done');
+        renderAll();
+        showToast('คิว #' + order.queueNo + ' เสร็จแล้ว ย้ายไปหน้า 2', true);
+      }
+    }
+
+    function openCancelModal(orderId) {
+      const order = state.todoOrders.find(o => o.orderId === orderId);
+      if (!order) return;
+      playBeep('tap');
+      state.pendingCancel = order;
+      document.getElementById('cancelModalSummary').textContent = 'คิว #' + order.queueNo + ' : ' + (order.displaySummary || buildSummary(order));
+      document.getElementById('cancelModal').classList.add('open');
+    }
+
+    async function confirmCancel() {
+      if (!state.pendingCancel) return;
+      const order = state.pendingCancel;
+      closeModal('cancelModal');
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังยกเลิกรายการ...');
+        try {
+          const { error } = await sb
+            .from('orders')
+            .update({ status: 'CANCELLED' })
+            .eq('order_id', order.orderId);
+          if (error) throw error;
+
+          state.todoOrders = state.todoOrders.filter(o => o.orderId !== order.orderId);
+          state.lastUndo = { orderId: order.orderId, targetStatus: 'TODO' };
+          showLoading(false);
+          renderAll();
+          showToast('ยกเลิกคิว #' + order.queueNo + ' แล้ว', true);
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase cancel error:', err);
+          showToast('ยกเลิกไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const all = loadMockAll();
+        const target = all.find(o => o.orderId === order.orderId);
+        if (target) target.status = 'CANCELLED';
+        saveMockAll(all);
+        syncLocalFromAll(all, document.getElementById('paidDatePicker').value || state.today);
+        state.lastUndo = { orderId: order.orderId, targetStatus: 'TODO' };
+        renderAll();
+        showToast('ยกเลิกคิว #' + order.queueNo + ' แล้ว', true);
+      }
+    }
+
+    async function handleUndo() {
+      if (!state.lastUndo) return;
+      const { orderId, targetStatus } = state.lastUndo;
+      state.lastUndo = null;
+      hideToast();
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังย้อนกลับ...');
+        try {
+          const patch = { status: targetStatus };
+          if (targetStatus === 'TODO') {
+            patch.done_time = '';
+            patch.paid_time = '';
+            patch.payment_method = '';
+          }
+          const { error } = await sb
+            .from('orders')
+            .update(patch)
+            .eq('order_id', orderId);
+          if (error) throw error;
+
+          showLoading(false);
+          manualRefresh();
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase undo error:', err);
+          showToast('ย้อนกลับไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const all = loadMockAll();
+        const target = all.find(o => o.orderId === orderId);
+        if (target) {
+          target.status = targetStatus;
+          if (targetStatus === 'TODO') {
+            target.doneTime = '';
+            target.paidTime = '';
+            target.paymentMethod = '';
+          }
+        }
+        saveMockAll(all);
+        syncLocalFromAll(all, document.getElementById('paidDatePicker').value || state.today);
+        renderAll();
+        showToast('คืนค่ารายการเรียบร้อยแล้ว');
+      }
+    }
+
+    // =========================================================================
+    // PAGE 2: WAITING FOR PAYMENT & PAID HISTORY
+    // =========================================================================
+    function renderPage2() {
+      // Right: Unpaid
+      const doneEl = document.getElementById('doneList');
+      if (state.doneOrders.length === 0) {
+        doneEl.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-emoji">✨</span>
+            <p>ไม่มีรายการค้างจ่ายเงินค่ะ</p>
+          </div>`;
+      } else {
+        doneEl.innerHTML = state.doneOrders.map((o, idx) => {
+          const summary = o.displaySummary || buildSummary(o);
+          const isFirst = idx === 0;
+          return `
+            <div class="order-card ${isFirst ? 'first-in-queue' : ''}">
+              <div class="order-card-top">
+                <span class="queue-badge">คิว #${o.queueNo}</span>
+                <span class="order-price-tag">${Number(o.price)} บาท</span>
+              </div>
+              <div class="order-summary-text">${escapeHtml(summary)}</div>
+              <div class="order-time" style="margin-bottom:8px;">เสร็จเวลา ${shortTime(o.doneTime || o.orderTime)}</div>
+              <div class="pay-actions">
+                <button class="btn-cash" onclick="openPayModal('${escapeAttr(o.orderId)}', 'เงินสด')">
+                  💵 เงินสด
+                </button>
+                <button class="btn-transfer" onclick="openPayModal('${escapeAttr(o.orderId)}', 'โอน')">
+                  📱 โอน
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Left: Paid History (จ่ายหลังอยู่บน จ่ายก่อนอยู่ล่าง)
+      const paidEl = document.getElementById('paidList');
+      const totalBowls = state.paidOrders.length;
+      const totalMoney = state.paidOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+      const cashCount = state.paidOrders.filter(o => o.paymentMethod === 'เงินสด').length;
+      const transferCount = state.paidOrders.filter(o => o.paymentMethod === 'โอน').length;
+
+      document.getElementById('paidTotalBowls').textContent = totalBowls + ' ชาม';
+      document.getElementById('paidTotalMoney').textContent = totalMoney.toLocaleString() + ' ฿';
+      document.getElementById('paidSplit').textContent = cashCount + ' / ' + transferCount;
+
+      if (state.paidOrders.length === 0) {
+        paidEl.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-emoji">🧾</span>
+            <p>ยังไม่มีรายการที่จ่ายเงินในวันนี้</p>
+          </div>`;
+      } else {
+        paidEl.innerHTML = state.paidOrders.map(o => {
+          const summary = o.displaySummary || buildSummary(o);
+          const isCash = o.paymentMethod === 'เงินสด';
+          return `
+            <div class="paid-card">
+              <div class="order-card-top" style="margin-bottom:4px;">
+                <span class="paid-badge ${isCash ? 'cash' : 'transfer'}">
+                  ${isCash ? '💵 เงินสด' : '📱 โอน'}
+                </span>
+                <span style="font-weight:800;font-size:18px;color:var(--primary-dark);">${Number(o.price)} ฿</span>
+              </div>
+              <div style="font-size:18px;font-weight:700;line-height:1.35;margin:4px 0;">
+                #${o.queueNo} ${escapeHtml(summary)}
+              </div>
+              <div class="order-time">จ่ายเวลา ${shortTime(o.paidTime || o.orderTime)}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function openPayModal(orderId, method) {
+      const order = state.doneOrders.find(o => o.orderId === orderId);
+      if (!order) return;
+      playBeep('tap');
+      state.pendingPay = { order: order, method: method };
+
+      const pill = document.getElementById('payModalMethodPill');
+      pill.textContent = (method === 'เงินสด' ? '💵 ' : '📱 ') + method;
+      pill.className = 'modal-header-pill ' + (method === 'เงินสด' ? 'cash' : 'transfer');
+
+      document.getElementById('payModalSummary').textContent = 'คิว #' + order.queueNo + ' : ' + (order.displaySummary || buildSummary(order));
+      document.getElementById('payModalPrice').textContent = Number(order.price) + ' บาท';
+      document.getElementById('payModalConfirmBtn').style.background = method === 'เงินสด' ? 'var(--green)' : 'var(--blue)';
+      document.getElementById('payModal').classList.add('open');
+    }
+
+    async function confirmPayment() {
+      if (!state.pendingPay) return;
+      const { order, method } = state.pendingPay;
+      closeModal('payModal');
+      const selectedDate = document.getElementById('paidDatePicker').value || state.today;
+      const thaiNow = getThaiNowParts();
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังบันทึกการจ่ายเงิน...');
+        try {
+          const { data, error } = await sb
+            .from('orders')
+            .update({
+              status: 'PAID',
+              paid_time: thaiNow.time,
+              payment_method: method
+            })
+            .eq('order_id', order.orderId)
+            .select()
+            .single();
+          if (error) throw error;
+
+          const updated = mapDbOrder(data);
+          state.doneOrders = state.doneOrders.filter(o => o.orderId !== order.orderId);
+          if (updated.orderDate === selectedDate) {
+            state.paidOrders.unshift(updated); // จ่ายหลังอยู่บน
+          }
+          playBeep('confirm');
+          showLoading(false);
+          renderAll();
+          showToast('รับเงิน' + method + ' คิว #' + order.queueNo + ' แล้ว');
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase pay error:', err);
+          showToast('บันทึกจ่ายเงินไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const all = loadMockAll();
+        const target = all.find(o => o.orderId === order.orderId);
+        if (target) {
+          target.status = 'PAID';
+          target.paidTime = thaiNow.time;
+          target.paymentMethod = method;
+        }
+        saveMockAll(all);
+        syncLocalFromAll(all, selectedDate);
+        playBeep('confirm');
+        renderAll();
+        showToast('รับเงิน' + method + ' คิว #' + order.queueNo + ' แล้ว');
+      }
+    }
+
+    function setPaidDateToday() {
+      document.getElementById('paidDatePicker').value = state.today;
+      loadPaidByDate();
+    }
+
+    async function loadPaidByDate() {
+      const dateStr = document.getElementById('paidDatePicker').value || state.today;
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังโหลดประวัติวันที่เลือก...');
+        try {
+          const { data, error } = await sb
+            .from('orders')
+            .select('*')
+            .eq('status', 'PAID')
+            .eq('order_date', dateStr)
+            .order('order_date', { ascending: false })
+            .order('paid_time', { ascending: false })
+            .order('queue_no', { ascending: false });
+          if (error) throw error;
+
+          state.paidOrders = (data || []).map(mapDbOrder);
+          showLoading(false);
+          renderPage2();
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase paid history error:', err);
+          showToast('โหลดประวัติไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        syncLocalFromAll(loadMockAll(), dateStr);
+        renderPage2();
+      }
+    }
+
+    // =========================================================================
+    // PAGE 3: DASHBOARD
+    // =========================================================================
+    function setDashPeriod(period) {
+      playBeep('tap');
+      state.dashPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.period === period);
+      });
+      loadDashboard();
+    }
+
+    function setDashToday() {
+      document.getElementById('dashDatePicker').value = state.today;
+      loadDashboard();
+    }
+
+    function getDashDateRange(mode, refStr) {
+      const p = refStr.split('-').map(Number);
+      const refDate = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+      let startStr = refStr, endStr = refStr, rangeLabel = 'วันที่ ' + formatThaiDateLabel(refStr);
+
+      if (mode === 'week') {
+        const dow = refDate.getDay();
+        const diff = dow === 0 ? -6 : 1 - dow;
+        const mon = new Date(refDate); mon.setDate(refDate.getDate() + diff);
+        const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+        startStr = fmtDate(mon); endStr = fmtDate(sun);
+        rangeLabel = formatThaiDateLabel(startStr) + ' - ' + formatThaiDateLabel(endStr);
+      } else if (mode === 'month') {
+        const first = new Date(p[0], p[1] - 1, 1, 12, 0, 0);
+        const last = new Date(p[0], p[1], 0, 12, 0, 0);
+        startStr = fmtDate(first); endStr = fmtDate(last);
+        const tm = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        rangeLabel = 'เดือน ' + tm[p[1] - 1] + ' ' + (p[0] + 543);
+      } else if (mode === 'year') {
+        startStr = p[0] + '-01-01'; endStr = p[0] + '-12-31';
+        rangeLabel = 'ปี พ.ศ. ' + (p[0] + 543);
+      }
+      return { startStr, endStr, rangeLabel };
+    }
+
+    async function loadDashboard() {
+      const refDate = document.getElementById('dashDatePicker').value || state.today;
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังสรุปยอดขาย...');
+        try {
+          const { startStr, endStr, rangeLabel } = getDashDateRange(state.dashPeriod, refDate);
+          const { data, error } = await sb
+            .from('orders')
+            .select('*')
+            .gte('order_date', startStr)
+            .lte('order_date', endStr)
+            .in('status', ['PAID', 'CANCELLED']);
+          if (error) throw error;
+
+          const orders = (data || []).map(mapDbOrder);
+          showLoading(false);
+          renderDashboard(computeDashboardFromOrders(orders, state.dashPeriod, startStr, endStr, rangeLabel));
+        } catch (err) {
+          showLoading(false);
+          console.error('Supabase dashboard error:', err);
+          showToast('โหลด Dashboard ไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const { startStr, endStr, rangeLabel } = getDashDateRange(state.dashPeriod, refDate);
+        renderDashboard(computeDashboardFromOrders(loadMockAll(), state.dashPeriod, startStr, endStr, rangeLabel));
+      }
+    }
+
+    function computeDashboardFromOrders(all, mode, startStr, endStr, rangeLabel) {
+      const filtered = all.filter(o => o.status === 'PAID' && o.orderDate >= startStr && o.orderDate <= endStr);
+      const cancelledCount = all.filter(o => o.status === 'CANCELLED' && o.orderDate >= startStr && o.orderDate <= endStr).length;
+
+      let totalBowls = 0, totalRevenue = 0, cashCount = 0, cashTotal = 0, transferCount = 0, transferTotal = 0;
+      const meatMap = {}, meatRevenueMap = {}, noodleMap = {}, brothMap = {}, tomyumMap = {}, containerMap = {}, optionMap = {}, trendMap = {};
+
+      filtered.forEach(o => {
+        totalBowls++;
+        const pr = Number(o.price || 0);
+        totalRevenue += pr;
+        if (o.paymentMethod === 'เงินสด') { cashCount++; cashTotal += pr; }
+        if (o.paymentMethod === 'โอน') { transferCount++; transferTotal += pr; }
+        if (o.meat) {
+          meatMap[o.meat] = (meatMap[o.meat] || 0) + 1;
+          meatRevenueMap[o.meat] = (meatRevenueMap[o.meat] || 0) + pr;
+        }
+        if (o.noodle) noodleMap[o.noodle] = (noodleMap[o.noodle] || 0) + 1;
+        if (o.broth) brothMap[o.broth] = (brothMap[o.broth] || 0) + 1;
+        const ty = o.tomyum === 'ต้มยำ' ? 'ต้มยำ' : 'ไม่ต้มยำ';
+        tomyumMap[ty] = (tomyumMap[ty] || 0) + 1;
+        if (o.container) containerMap[o.container] = (containerMap[o.container] || 0) + 1;
+        (o.options || []).forEach(opt => { if (opt && opt !== 'ไม่เลือก') optionMap[opt] = (optionMap[opt] || 0) + 1; });
+
+        const tKey = mode === 'day' ? (o.orderTime || '00:00').slice(0, 2) + ':00'
+          : (mode === 'year' ? o.orderDate.slice(5, 7) : o.orderDate.slice(8, 10) + '/' + o.orderDate.slice(5, 7));
+        if (!trendMap[tKey]) trendMap[tKey] = { label: tKey, count: 0, revenue: 0 };
+        trendMap[tKey].count++; trendMap[tKey].revenue += pr;
+      });
+
+      const toArr = m => Object.keys(m).map(k => ({ name: k, count: m[k] })).sort((a, b) => b.count - a.count);
+      const meatBreakdown = Object.keys(meatMap)
+        .map(k => ({ name: k, count: meatMap[k], revenue: meatRevenueMap[k] || 0 }))
+        .sort((a, b) => b.revenue - a.revenue || b.count - a.count);
+      const ms = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+      return {
+        rangeLabel, totalBowls, totalRevenue, cashCount, cashTotal, transferCount, transferTotal, cancelledCount,
+        meatBreakdown: meatBreakdown,
+        noodleBreakdown: toArr(noodleMap),
+        brothBreakdown: toArr(brothMap),
+        tomyumBreakdown: toArr(tomyumMap),
+        containerBreakdown: toArr(containerMap),
+        optionBreakdown: toArr(optionMap),
+        trendSeries: Object.keys(trendMap).sort().map(k => mode === 'year' ? { ...trendMap[k], label: ms[Number(k) - 1] || k } : trendMap[k])
+      };
+    }
+
+    function fmtDate(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function renderBars(targetId, items, total, colorClass) {
+      const el = document.getElementById(targetId);
+      if (!items || items.length === 0) {
+        el.innerHTML = `<div style="color:var(--text-muted);text-align:center;padding:18px;font-weight:600;">ยังไม่มีข้อมูลในช่วงเวลานี้</div>`;
+        return;
+      }
+      const maxVal = Math.max(...items.map(i => i.count), 1);
+      el.innerHTML = items.map(i => {
+        const pct = Math.round((i.count / maxVal) * 100);
+        const share = total > 0 ? Math.round((i.count / total) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span>${escapeHtml(i.name)}</span>
+              <span>${i.count} ชาม (${share}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${colorClass || ''}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('dashRangeLabel').textContent = '📊 สรุปยอด: ' + (data.rangeLabel || '');
+      document.getElementById('kpiBowls').textContent = (data.totalBowls || 0).toLocaleString() + ' ชาม';
+      document.getElementById('kpiCancelled').textContent = 'ยกเลิก ' + (data.cancelledCount || 0) + ' รายการ';
+      document.getElementById('kpiRevenue').textContent = (data.totalRevenue || 0).toLocaleString() + ' ฿';
+      const avg = data.totalBowls > 0 ? Math.round(data.totalRevenue / data.totalBowls) : 0;
+      document.getElementById('kpiAvg').textContent = 'เฉลี่ย ' + avg + ' ฿/ชาม';
+      document.getElementById('kpiCash').textContent = (data.cashTotal || 0).toLocaleString() + ' ฿';
+      document.getElementById('kpiCashCount').textContent = (data.cashCount || 0) + ' ชาม';
+      document.getElementById('kpiTransfer').textContent = (data.transferTotal || 0).toLocaleString() + ' ฿';
+      document.getElementById('kpiTransferCount').textContent = (data.transferCount || 0) + ' ชาม';
+
+      const meatEl = document.getElementById('chartMeat');
+      const meats = data.meatBreakdown || [];
+      if (meats.length === 0) {
+        meatEl.innerHTML = `<div style="color:var(--text-muted);text-align:center;padding:18px;font-weight:600;">ยังไม่มีข้อมูลในช่วงเวลานี้</div>`;
+      } else {
+        const revCards = meats.map(i => {
+          const rev = Number(i.revenue || 0);
+          return `
+            <div class="mini-stat" style="text-align:left;padding:10px 12px;border:1.5px solid var(--border);">
+              <div class="ms-label" style="font-size:13px;">${escapeHtml(i.name)}</div>
+              <div class="ms-val" style="font-size:22px;color:var(--primary-dark);">${rev.toLocaleString()} ฿</div>
+              <div style="font-size:13px;color:var(--text-muted);font-weight:600;">${i.count} ชาม</div>
+            </div>`;
+        }).join('');
+        const maxRev = Math.max(...meats.map(i => Number(i.revenue || 0)), 1);
+        const revBars = meats.map(i => {
+          const rev = Number(i.revenue || 0);
+          const pct = Math.round((rev / maxRev) * 100);
+          const share = data.totalRevenue > 0 ? Math.round((rev / data.totalRevenue) * 100) : 0;
+          return `
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>${escapeHtml(i.name)}</span>
+                <span>${rev.toLocaleString()} ฿ • ${i.count} ชาม (${share}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+        meatEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px;">${revCards}</div>${revBars}`;
+      }
+      renderBars('chartNoodle', data.noodleBreakdown, data.totalBowls, 'amber');
+
+      const soupEl = document.getElementById('chartSoup');
+      soupEl.innerHTML = `<div style="font-size:15px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">น้ำซุป</div><div id="subBroth"></div>
+        <div style="font-size:15px;font-weight:700;color:var(--text-muted);margin:14px 0 6px;">ความเผ็ด</div><div id="subTomYum"></div>`;
+      renderBars('subBroth', data.brothBreakdown, data.totalBowls, 'blue');
+      renderBars('subTomYum', data.tomyumBreakdown, data.totalBowls, '');
+
+      const coEl = document.getElementById('chartContainerOpts');
+      coEl.innerHTML = `<div style="font-size:15px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">ใส่ชาม / ใส่ถุง</div><div id="subContainer"></div>
+        <div style="font-size:15px;font-weight:700;color:var(--text-muted);margin:14px 0 6px;">ตัวเลือกเพิ่มเติมยอดนิยม</div><div id="subOpts"></div>`;
+      renderBars('subContainer', data.containerBreakdown, data.totalBowls, 'green');
+      renderBars('subOpts', data.optionBreakdown, data.totalBowls, 'amber');
+
+      const trendEl = document.getElementById('trendChart');
+      const series = data.trendSeries || [];
+      if (series.length === 0) {
+        trendEl.innerHTML = `<div style="width:100%;text-align:center;color:var(--text-muted);font-weight:600;align-self:center;">ยังไม่มีข้อมูลยอดขายในช่วงเวลานี้</div>`;
+      } else {
+        const maxC = Math.max(...series.map(s => s.count), 1);
+        trendEl.innerHTML = series.map(s => {
+          const h = Math.max(8, Math.round((s.count / maxC) * 140));
+          return `
+            <div class="trend-col">
+              <div class="trend-val">${s.count}</div>
+              <div class="trend-bar" style="height:${h}px"></div>
+              <div class="trend-label">${escapeHtml(s.label)}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // MODAL & TOAST HELPERS
+    // =========================================================================
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg, withUndo) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastUndoBtn').style.display = withUndo ? 'inline-block' : 'none';
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, withUndo ? 7500 : 3000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast').classList.remove('show');
+    }
+
+    // Close modal on backdrop tap
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
