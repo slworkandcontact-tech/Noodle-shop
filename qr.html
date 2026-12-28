@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการ QR Code โต๊ะ - Noodle Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF8EE;
+      --surface: #FFFFFF;
+      --border: #E8D5BC;
+      --text: #2B1D12;
+      --text-muted: #735B46;
+      --primary: #D95D24;
+      --primary-dark: #B54716;
+      --green: #15803D;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 0 36px;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FFF;
+      border-bottom: 2px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-back { background: #EFE7DB; color: var(--text); border: 2px solid #D9C8B2; }
+    .btn-add { background: var(--green); color: #FFF; }
+    .btn-print { background: var(--primary); color: #FFF; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .hint-box {
+      background: #FFF3E2;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .qr-card {
+      background: #FFF;
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(43, 29, 18, 0.06);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .qr-card h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .qr-table-name {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 4px 0 12px;
+      color: var(--text);
+    }
+
+    .qr-canvas {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 10px;
+      padding: 10px;
+      background: #FFF;
+      border: 2px solid #F1E8DC;
+      border-radius: 14px;
+      width: 180px;
+      height: 180px;
+    }
+
+    .qr-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 6px 0 10px;
+    }
+
+    .qr-link {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-decoration: none;
+      background: #FFF3E2;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+    }
+
+    @media print {
+      body { background: #FFF; padding: 0; }
+      .topbar, .hint-box, .qr-link { display: none !important; }
+      .container { max-width: none; padding: 6mm; }
+      .qr-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10mm;
+      }
+      .qr-card {
+        border: 2px solid #D95D24;
+        box-shadow: none;
+        padding: 12mm 8mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>📱 QR Code สั่งอาหารตามโต๊ะ (Noodle Shop)</h1>
+    <div class="actions">
+      <a class="btn btn-back" href="./index.html">← กลับหน้าร้าน</a>
+      <button class="btn btn-add" onclick="addTable()">+ เพิ่มโต๊ะ</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ พิมพ์ QR ทั้งหมด</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hint-box">
+      <strong>วิธีใช้งาน:</strong> กดปุ่ม <strong>"พิมพ์ QR ทั้งหมด"</strong> เพื่อพิมพ์ป้ายติดแต่ละโต๊ะ (ลูกค้าสแกนแล้วจะเข้าหน้า <code>order.html?table=เลขโต๊ะ</code> โดยอัตโนมัติ)
+      หากต้องการเพิ่มโต๊ะในอนาคต กดปุ่ม <strong>"+ เพิ่มโต๊ะ"</strong> ด้านบนได้เลยครับ
+    </div>
+
+    <div class="qr-grid" id="qrGrid"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script>
+    const APP_CFG = window.APP_CONFIG || {};
+    const SUPABASE_URL = String(APP_CFG.SUPABASE_URL || '').trim();
+    const SUPABASE_ANON_KEY = String(APP_CFG.SUPABASE_ANON_KEY || '').trim();
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const USE_SUPABASE = !!sb;
+
+    const LOCAL_TABLES_KEY = 'noodle_shop_tables_v1';
+    let tables = [];
+
+    function defaultTables() {
+      return Array.from({ length: 10 }, (_, i) => ({
+        tableNo: i + 1,
+        label: 'โต๊ะ ' + (i + 1),
+        active: true
+      }));
+    }
+
+    function getOrderUrl(tableNo) {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const dir = base.slice(0, base.lastIndexOf('/') + 1);
+      return dir + 'order.html?table=' + encodeURIComponent(tableNo);
+    }
+
+    async function loadTables() {
+      if (USE_SUPABASE) {
+        try {
+          const { data, error } = await sb
+            .from('shop_tables')
+            .select('*')
+            .eq('active', true)
+            .order('table_no', { ascending: true });
+          if (!error && data && data.length) {
+            tables = data.map(r => ({
+              tableNo: Number(r.table_no),
+              label: r.label || ('โต๊ะ ' + r.table_no),
+              active: !!r.active
+            }));
+          } else {
+            tables = defaultTables();
+          }
+        } catch (e) {
+          console.error(e);
+          tables = defaultTables();
+        }
+      } else {
+        try {
+          const raw = localStorage.getItem(LOCAL_TABLES_KEY);
+          tables = raw ? JSON.parse(raw) : defaultTables();
+        } catch (e) {
+          tables = defaultTables();
+        }
+      }
+      renderQRs();
+    }
+
+    function renderQRs() {
+      const grid = document.getElementById('qrGrid');
+      grid.innerHTML = tables.map(t => `
+        <div class="qr-card">
+          <h2>🍜 Noodle Shop</h2>
+          <div class="qr-table-name">${escapeHtml(t.label)}</div>
+          <div class="qr-canvas" id="qr-${t.tableNo}"></div>
+          <div class="qr-sub">สแกนเพื่อสั่งก๋วยเตี๋ยว</div>
+          <a class="qr-link" href="${escapeAttr(getOrderUrl(t.tableNo))}" target="_blank" rel="noopener">
+            ทดลองเปิดหน้าลูกค้า →
+          </a>
+        </div>
+      `).join('');
+
+      tables.forEach(t => {
+        const el = document.getElementById('qr-' + t.tableNo);
+        if (!el) return;
+        el.innerHTML = '';
+        new QRCode(el, {
+          text: getOrderUrl(t.tableNo),
+          width: 156,
+          height: 156,
+          colorDark: '#2B1D12',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      });
+    }
+
+    async function addTable() {
+      const maxNo = tables.reduce((m, t) => Math.max(m, Number(t.tableNo) || 0), 0);
+      const nextNo = maxNo + 1;
+      const newTbl = { tableNo: nextNo, label: 'โต๊ะ ' + nextNo, active: true };
+
+      if (USE_SUPABASE) {
+        try {
+          const { error } = await sb
+            .from('shop_tables')
+            .upsert({ table_no: nextNo, label: newTbl.label, active: true });
+          if (error) throw error;
+        } catch (err) {
+          alert('เพิ่มโต๊ะไม่สำเร็จ: ' + (err.message || err));
+          return;
+        }
+      } else {
+        tables.push(newTbl);
+        try { localStorage.setItem(LOCAL_TABLES_KEY, JSON.stringify(tables)); } catch (e) {}
+        renderQRs();
+        return;
+      }
+
+      tables.push(newTbl);
+      renderQRs();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+    window.addEventListener('DOMContentLoaded', loadTables);
+  </script>
+</body>
+</html>

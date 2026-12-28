@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>สั่งก๋วยเตี๋ยว - Noodle Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF8EE;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF3E2;
+      --border: #E8D5BC;
+      --text: #2B1D12;
+      --text-muted: #735B46;
+      --primary: #D95D24;
+      --primary-dark: #B54716;
+      --primary-soft: #FDE8DC;
+      --green: #15803D;
+      --green-dark: #166534;
+      --green-soft: #DCFCE7;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 28px;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      touch-action: manipulation;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, #D95D24, #B54716);
+      color: #FFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(181, 71, 22, 0.25);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .header span {
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .table-pill {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(43, 29, 18, 0.06);
+    }
+
+    .step-progress {
+      display: flex;
+      gap: 5px;
+      padding: 10px 10px;
+      background: #FFFDF9;
+      border-bottom: 1.5px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .step-pill {
+      flex: 1;
+      min-width: 56px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 2px solid #E5D9C8;
+      background: #FFF;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .step-pill.done {
+      background: var(--green-soft);
+      border-color: #86EFAC;
+      color: var(--green-dark);
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFF;
+    }
+
+    .step-pill:disabled { opacity: 0.45; cursor: default; }
+
+    .selection-strip {
+      padding: 8px 12px;
+      background: #FFF5E6;
+      border-bottom: 1.5px solid var(--border);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sel-chip {
+      background: #FFF;
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card-body { padding: 14px; }
+
+    .step-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 460px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .choice-btn {
+      border: 2.5px solid var(--border);
+      background: #FFF;
+      border-radius: 16px;
+      padding: 14px 10px;
+      min-height: 112px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      color: var(--text);
+      position: relative;
+      transition: transform 0.1s;
+    }
+
+    .choice-btn:active { transform: scale(0.96); }
+    .choice-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .choice-btn.multi-selected { border-color: var(--green); background: var(--green-soft); }
+    .choice-btn.price-btn { min-height: 90px; padding: 10px 8px; }
+
+    .choice-icon svg { width: 54px; height: 54px; }
+    .choice-icon img { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; }
+    .choice-label { font-size: 18px; font-weight: 800; text-align: center; line-height: 1.2; }
+    .choice-sub { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
+
+    .check-mark {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-btn.selected .check-mark,
+    .choice-btn.multi-selected .check-mark { display: flex; }
+
+    .review-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFF9EC;
+      border: 2px dashed var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .review-text { font-size: 17px; font-weight: 800; line-height: 1.35; }
+    .review-price { font-size: 22px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+
+    .footer-btns {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-back { background: #EFE7DB; color: var(--text); border: 2px solid #D9C8B2; min-width: 120px; }
+    .btn-next { flex: 1; background: var(--primary); color: #FFF; }
+    .btn-confirm { flex: 1; background: var(--green); color: #FFF; font-size: 19px; }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .table-choice {
+      border: 2.5px solid var(--border);
+      background: #FFF;
+      border-radius: 16px;
+      padding: 18px 12px;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .table-choice:active { background: var(--primary-soft); transform: scale(0.97); }
+
+    .success-box {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .success-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 40px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .queue-big {
+      display: inline-block;
+      background: var(--primary);
+      color: #FFF;
+      padding: 6px 20px;
+      border-radius: 999px;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .recent-section {
+      margin-top: 14px;
+    }
+
+    .recent-item {
+      background: #FFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .demo-banner {
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 10px;
+      display: none;
+    }
+
+    .loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 248, 238, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 99;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .loading.show { display: flex; }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 5px solid #FDE8DC;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2B1D12;
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      display: none;
+      z-index: 120;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner">
+    โหมดทดสอบ (Mock Data) — กรุณาใส่ค่า Supabase ใน config.js
+  </div>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">🍜</div>
+      <div>
+        <h1>Noodle Shop</h1>
+        <span>สแกนสั่งอาหารด้วยตนเอง</span>
+      </div>
+    </div>
+    <button class="table-pill" id="tablePill" onclick="openTablePicker()">เลือกโต๊ะ</button>
+  </header>
+
+  <main class="container">
+    <div class="card" id="mainCard"></div>
+
+    <section class="recent-section" id="recentSection" style="display:none;">
+      <div style="font-size:15px;font-weight:800;color:var(--text-muted);padding-left:4px;">
+        🧾 รายการที่คุณสั่งไปแล้ว (เซสชันนี้)
+      </div>
+      <div id="recentList"></div>
+    </section>
+  </main>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span id="loadingText">กำลังโหลด...</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script>
+    const APP_CFG = window.APP_CONFIG || {};
+    const SUPABASE_URL = String(APP_CFG.SUPABASE_URL || '').trim();
+    const SUPABASE_ANON_KEY = String(APP_CFG.SUPABASE_ANON_KEY || '').trim();
+    const APP_TIMEZONE = String(APP_CFG.TIMEZONE || 'Asia/Bangkok');
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const USE_SUPABASE = !!sb;
+
+    const STEP_META = [
+      { step: 1, key: 'meat', short: '1.เนื้อ', title: '1. เลือกประเภทก๋วยเตี๋ยว', hint: 'เลือก 1 อย่าง' },
+      { step: 2, key: 'noodle', short: '2.เส้น', title: '2. เลือกเส้น', hint: 'เลือก 1 อย่าง' },
+      { step: 3, key: 'broth', short: '3.น้ำ', title: '3. เลือกน้ำซุป', hint: 'เลือก 1 อย่าง' },
+      { step: 4, key: 'tomyum', short: '4.ต้มยำ', title: '4. ต้มยำ หรือ ไม่ต้มยำ', hint: 'เลือก 1 อย่าง' },
+      { step: 5, key: 'option', short: '5.เพิ่มเติม', title: '5. ตัวเลือกเพิ่มเติม', hint: 'เลือกได้หลายอย่าง' },
+      { step: 6, key: 'container', short: '6.ภาชนะ', title: '6. ใส่ชาม หรือ ใส่ถุง', hint: 'เลือก 1 อย่าง' },
+      { step: 7, key: 'price', short: '7.ราคา', title: '7. เลือกราคา แล้วกดสั่ง', hint: 'ขั้นตอนสุดท้าย' }
+    ];
+
+    const DEFAULT_MENU = [
+      { step: 1, category: 'meat', name: 'ก๋วยเตี๋ยวไก่', icon: 'chicken', price: null },
+      { step: 1, category: 'meat', name: 'ก๋วยเตี๋ยวหมู', icon: 'pork', price: null },
+      { step: 2, category: 'noodle', name: 'เส้นเล็ก', icon: 'noodle_thin', price: null },
+      { step: 2, category: 'noodle', name: 'เส้นใหญ่', icon: 'noodle_wide', price: null },
+      { step: 2, category: 'noodle', name: 'หมี่ขาว', icon: 'noodle_rice', price: null },
+      { step: 2, category: 'noodle', name: 'หมี่เหลือง', icon: 'noodle_egg', price: null },
+      { step: 2, category: 'noodle', name: 'วุ้นเส้น', icon: 'noodle_glass', price: null },
+      { step: 2, category: 'noodle', name: 'เส้นมาม่า', icon: 'noodle_mama', price: null },
+      { step: 3, category: 'broth', name: 'น้ำใส', icon: 'broth_clear', price: null },
+      { step: 3, category: 'broth', name: 'น้ำดำ', icon: 'broth_dark', price: null },
+      { step: 4, category: 'tomyum', name: 'ไม่ต้มยำ', icon: 'normal_soup', price: null },
+      { step: 4, category: 'tomyum', name: 'ต้มยำ', icon: 'tomyum', price: null },
+      { step: 5, category: 'option', name: 'ไม่เลือก', icon: 'opt_none', price: null },
+      { step: 5, category: 'option', name: 'ไม่ผัก', icon: 'opt_noveg', price: null },
+      { step: 5, category: 'option', name: 'ไม่งอก', icon: 'opt_nosprout', price: null },
+      { step: 5, category: 'option', name: 'เพิ่มเส้น', icon: 'opt_extranoodle', price: null },
+      { step: 5, category: 'option', name: 'ลูกชิ้นล้วน', icon: 'opt_meatball', price: null },
+      { step: 6, category: 'container', name: 'ใส่ชาม', icon: 'bowl', price: null },
+      { step: 6, category: 'container', name: 'ใส่ถุง', icon: 'bag', price: null },
+      { step: 7, category: 'price', name: 'ธรรมดา', icon: 'price_40', price: 40 },
+      { step: 7, category: 'price', name: 'พิเศษ', icon: 'price_45', price: 45 },
+      { step: 7, category: 'price', name: '50 บาท', icon: 'price_50', price: 50 },
+      { step: 7, category: 'price', name: '55 บาท', icon: 'price_55', price: 55 }
+    ];
+
+    const DEFAULT_TABLES = Array.from({ length: 10 }, (_, i) => ({
+      tableNo: i + 1,
+      label: 'โต๊ะ ' + (i + 1),
+      active: true
+    }));
+
+    const params = new URLSearchParams(window.location.search);
+    const urlTable = (params.get('table') || '').trim();
+
+    const state = {
+      tableNo: urlTable,
+      pickingTable: !urlTable,
+      tables: DEFAULT_TABLES.slice(),
+      menu: DEFAULT_MENU.slice(),
+      currentStep: 1,
+      draft: emptyDraft(),
+      lastSubmitted: null,
+      recentOrders: loadSessionOrders()
+    };
+
+    function emptyDraft() {
+      return { meat: '', noodle: '', broth: '', tomyum: '', options: [], container: '', priceLabel: '', price: null };
+    }
+
+    function loadSessionOrders() {
+      try {
+        const raw = sessionStorage.getItem('noodle_qr_recent_' + (urlTable || 'any'));
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveSessionOrders() {
+      try {
+        sessionStorage.setItem('noodle_qr_recent_' + (urlTable || 'any'), JSON.stringify(state.recentOrders));
+      } catch (e) {}
+    }
+
+    function getThaiNowParts() {
+      const now = new Date();
+      const dateParts = new Intl.DateTimeFormat('en-CA', { timeZone: APP_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+      const timeParts = new Intl.DateTimeFormat('en-GB', { timeZone: APP_TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(now);
+      const gp = (parts, t) => (parts.find(p => p.type === t) || {}).value || '00';
+      return {
+        date: `${gp(dateParts, 'year')}-${gp(dateParts, 'month')}-${gp(dateParts, 'day')}`,
+        time: `${gp(timeParts, 'hour')}:${gp(timeParts, 'minute')}:${gp(timeParts, 'second')}`,
+        compact: `${gp(dateParts, 'year')}${gp(dateParts, 'month')}${gp(dateParts, 'day')}-${gp(timeParts, 'hour')}${gp(timeParts, 'minute')}${gp(timeParts, 'second')}`
+      };
+    }
+
+    function buildSummary(order) {
+      const parts = [];
+      if (order.meat) parts.push(order.meat);
+      if (order.noodle) parts.push(order.noodle);
+      if (order.broth) parts.push(order.broth);
+      if (order.tomyum && order.tomyum !== 'ไม่ต้มยำ') parts.push(order.tomyum);
+      (order.options || []).forEach(o => { if (o && o !== 'ไม่เลือก') parts.push(o); });
+      if (order.container) parts.push(order.container);
+      if (order.priceLabel) parts.push(order.priceLabel);
+      return parts.join(' ');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+    function getMenuGraphic(item) {
+      if (item.imageUrl) {
+        return `<img src="${escapeAttr(item.imageUrl)}" alt="${escapeAttr(item.name)}" onerror="this.style.display='none'">`;
+      }
+      const map = {
+        chicken: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#FDE68A" stroke="#D97706" stroke-width="3"/><path d="M18 35c0-8 28-8 28 0" fill="#FFFBEB"/><path d="M22 33c3-4 6 4 10 0s7 4 10 0" fill="none" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="24" rx="10" ry="7" fill="#D97706"/><circle cx="36" cy="22" r="2" fill="#FFF"/><path d="M10 35h44c-2 13-11 20-22 20S12 48 10 35z" fill="#EA580C" stroke="#9A3412" stroke-width="2.5"/><path d="M22 44h20" stroke="#FED7AA" stroke-width="3" stroke-linecap="round"/></svg>`,
+        pork: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#FECDD3" stroke="#BE123C" stroke-width="3"/><path d="M18 35c0-8 28-8 28 0" fill="#FFF1F2"/><circle cx="25" cy="27" r="6" fill="#F43F5E"/><circle cx="39" cy="27" r="6" fill="#E11D48"/><circle cx="32" cy="22" r="5" fill="#FDA4AF"/><path d="M10 35h44c-2 13-11 20-22 20S12 48 10 35z" fill="#BE123C" stroke="#881337" stroke-width="2.5"/><path d="M22 44h20" stroke="#FFE4E6" stroke-width="3" stroke-linecap="round"/></svg>`,
+        noodle_thin: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2.5"/><path d="M16 20h32M16 27h32M16 34h32M16 41h32" stroke="#D97706" stroke-width="3" stroke-linecap="round"/><path d="M20 48h24" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        noodle_wide: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FEFCE8" stroke="#FDE047" stroke-width="2.5"/><rect x="14" y="16" width="36" height="8" rx="4" fill="#EAB308"/><rect x="14" y="28" width="36" height="8" rx="4" fill="#FACC15"/><rect x="14" y="40" width="36" height="8" rx="4" fill="#EAB308"/></svg>`,
+        noodle_rice: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><path d="M16 20c8-4 24 4 32 0M16 28c8-4 24 4 32 0M16 36c8-4 24 4 32 0M16 44c8-4 24 4 32 0" fill="none" stroke="#64748B" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+        noodle_egg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FEF9C3" stroke="#FACC15" stroke-width="2.5"/><path d="M14 22c4-5 8 5 12 0s8 5 12 0 8 5 12 0M14 32c4-5 8 5 12 0s8 5 12 0 8 5 12 0M14 42c4-5 8 5 12 0s8 5 12 0 8 5 12 0" fill="none" stroke="#CA8A04" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        noodle_glass: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#ECFEFF" stroke="#67E8F9" stroke-width="2.5"/><path d="M16 22c6-6 12 6 18 0s10 6 14 0M16 34c6-6 12 6 18 0s10 6 14 0M16 45c6-5 12 5 18 0s10 5 14 0" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 2"/></svg>`,
+        noodle_mama: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FFF7ED" stroke="#FB923C" stroke-width="2.5"/><path d="M13 21c3-5 6 5 9 0s6 5 9 0 6 5 9 0 6 5 11 0" fill="none" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round"/><path d="M13 32c3-5 6 5 9 0s6 5 9 0 6 5 9 0 6 5 11 0" fill="none" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round"/><path d="M13 43c3-5 6 5 9 0s6 5 9 0 6 5 9 0 6 5 11 0" fill="none" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+        broth_clear: `<svg viewBox="0 0 64 64"><path d="M10 30h44c-2 16-11 24-22 24S12 46 10 30z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><ellipse cx="32" cy="30" rx="22" ry="7" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8M42 18c0-4 4-4 4-8" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/></svg>`,
+        broth_dark: `<svg viewBox="0 0 64 64"><path d="M10 30h44c-2 16-11 24-22 24S12 46 10 30z" fill="#78350F" stroke="#451A03" stroke-width="3"/><ellipse cx="32" cy="30" rx="22" ry="7" fill="#92400E" stroke="#451A03" stroke-width="2.5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8M42 18c0-4 4-4 4-8" fill="none" stroke="#D97706" stroke-width="3" stroke-linecap="round"/></svg>`,
+        normal_soup: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#DCFCE7" stroke="#16A34A" stroke-width="3"/><path d="M20 34l8 8 16-18" fill="none" stroke="#15803D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        tomyum: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/><path d="M32 14c7 8 13 14 13 22a13 13 0 0 1-26 0c0-6 3-11 7-15 0 4 2 6 4 6-1-5 0-9 2-13z" fill="#EF4444"/><path d="M32 30c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#FACC15"/></svg>`,
+        opt_none: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="3"/><path d="M22 32h20" stroke="#6B7280" stroke-width="5" stroke-linecap="round"/></svg>`,
+        opt_noveg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#ECFDF5" stroke="#10B981" stroke-width="3"/><path d="M22 40c0-12 10-20 20-18-2 12-10 20-20 18z" fill="#22C55E"/><path d="M18 18l28 28" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/></svg>`,
+        opt_nosprout: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FFFBEB" stroke="#D97706" stroke-width="3"/><path d="M28 44c0-10 2-16 8-22" fill="none" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="21" rx="5" ry="3.5" fill="#EAB308"/><path d="M18 18l28 28" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/></svg>`,
+        opt_extranoodle: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FEF3C7" stroke="#EA580C" stroke-width="3"/><path d="M32 18v28M18 32h28" stroke="#D95D24" stroke-width="6" stroke-linecap="round"/></svg>`,
+        opt_meatball: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#FFE4E6" stroke="#BE123C" stroke-width="3"/><circle cx="24" cy="36" r="8" fill="#E11D48"/><circle cx="40" cy="36" r="8" fill="#F43F5E"/><circle cx="32" cy="24" r="8" fill="#FB7185"/></svg>`,
+        bowl: `<svg viewBox="0 0 64 64"><path d="M8 28h48c-2 17-12 26-24 26S10 45 8 28z" fill="#D95D24" stroke="#9A3412" stroke-width="3"/><rect x="18" y="52" width="28" height="6" rx="3" fill="#9A3412"/><path d="M18 22h28M22 16h20" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/></svg>`,
+        bag: `<svg viewBox="0 0 64 64"><path d="M22 22c0-7 20-7 20 0" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/><path d="M16 22h32l4 32H12l4-32z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/><path d="M24 38c4 4 12 4 16 0" fill="none" stroke="#0369A1" stroke-width="3" stroke-linecap="round"/></svg>`,
+        price_40: `<span style="font-size:28px;font-weight:800;color:#D95D24;">40฿</span>`,
+        price_45: `<span style="font-size:28px;font-weight:800;color:#B45309;">45฿</span>`,
+        price_50: `<span style="font-size:28px;font-weight:800;color:#15803D;">50฿</span>`,
+        price_55: `<span style="font-size:28px;font-weight:800;color:#1D4ED8;">55฿</span>`
+      };
+      return map[item.icon] || `<span style="font-size:34px;">🍜</span>`;
+    }
+
+    function showLoading(show, text) {
+      document.getElementById('loadingText').textContent = text || 'กำลังโหลด...';
+      document.getElementById('loading').classList.toggle('show', !!show);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    async function init() {
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังโหลดเมนู...');
+        try {
+          const [menuRes, tblRes] = await Promise.all([
+            sb.from('menu_options').select('*').eq('active', true).order('step').order('sort_order'),
+            sb.from('shop_tables').select('*').eq('active', true).order('table_no')
+          ]);
+          if (!menuRes.error && menuRes.data && menuRes.data.length) {
+            state.menu = menuRes.data.map(r => ({
+              step: Number(r.step),
+              category: r.category,
+              name: r.name,
+              icon: r.icon,
+              price: r.price === null || r.price === undefined ? null : Number(r.price),
+              imageUrl: r.image_url || ''
+            }));
+          }
+          if (!tblRes.error && tblRes.data && tblRes.data.length) {
+            state.tables = tblRes.data.map(t => ({
+              tableNo: Number(t.table_no),
+              label: t.label || ('โต๊ะ ' + t.table_no),
+              active: !!t.active
+            }));
+          }
+          showLoading(false);
+        } catch (err) {
+          showLoading(false);
+          console.error(err);
+          showToast('โหลดเมนูไม่สำเร็จ กรุณาลองใหม่');
+        }
+      } else {
+        document.getElementById('demoBanner').style.display = 'block';
+      }
+      render();
+    }
+
+    function openTablePicker() {
+      state.pickingTable = true;
+      state.lastSubmitted = null;
+      render();
+    }
+
+    function pickTable(num) {
+      state.tableNo = String(num);
+      state.pickingTable = false;
+      state.lastSubmitted = null;
+      render();
+    }
+
+    function render() {
+      const pill = document.getElementById('tablePill');
+      pill.textContent = state.tableNo ? ('🪑 โต๊ะ ' + state.tableNo) : 'เลือกโต๊ะ';
+
+      const card = document.getElementById('mainCard');
+
+      if (state.pickingTable) {
+        card.innerHTML = `
+          <div class="card-body">
+            <h2 class="step-title"><span>กรุณาเลือกหมายเลขโต๊ะ</span></h2>
+            <div class="table-grid">
+              ${state.tables.map(t => `<button class="table-choice" onclick="pickTable(${t.tableNo})">🪑 ${escapeHtml(t.label)}</button>`).join('')}
+            </div>
+          </div>`;
+        renderRecent();
+        return;
+      }
+
+      if (state.lastSubmitted) {
+        const o = state.lastSubmitted;
+        card.innerHTML = `
+          <div class="success-box">
+            <div class="success-icon">✓</div>
+            <h2 style="margin:0;font-size:24px;font-weight:800;color:var(--green-dark);">ส่งออเดอร์ให้ร้านแล้ว!</h2>
+            <div class="queue-big">โต๊ะ ${escapeHtml(o.tableNo)} • คิว #${o.queueNo}</div>
+            <div class="review-box" style="text-align:left;margin:14px 0;">
+              <div class="review-text">${escapeHtml(o.displaySummary)}</div>
+              <div class="review-price">${o.price} ฿</div>
+            </div>
+            <p style="color:var(--text-muted);font-size:15px;margin:0 0 18px;">กรุณารอสักครู่ ทางร้านกำลังทำก๋วยเตี๋ยวให้ค่ะ</p>
+            <button class="btn btn-confirm" style="width:100%;" onclick="orderAnother()">+ สั่งเพิ่มอีกชาม</button>
+          </div>`;
+        renderRecent();
+        return;
+      }
+
+      // Progress bar
+      const progHtml = STEP_META.map(m => {
+        const isCurrent = state.currentStep === m.step;
+        const isDone = isStepDone(m.step);
+        const cls = ['step-pill', isCurrent ? 'active' : (isDone ? 'done' : '')].join(' ');
+        const canClick = isDone || m.step <= getMaxStep();
+        return `<button class="${cls}" ${canClick ? '' : 'disabled'} onclick="goStep(${m.step})">${m.short}</button>`;
+      }).join('');
+
+      // Selected chips
+      const chips = [];
+      if (state.draft.meat) chips.push(state.draft.meat);
+      if (state.draft.noodle) chips.push(state.draft.noodle);
+      if (state.draft.broth) chips.push(state.draft.broth);
+      if (state.draft.tomyum) chips.push(state.draft.tomyum);
+      if (state.draft.options.length) chips.push(state.draft.options.join(', '));
+      if (state.draft.container) chips.push(state.draft.container);
+      if (state.draft.price !== null) chips.push(state.draft.priceLabel + ' (' + state.draft.price + '฿)');
+
+      const meta = STEP_META[state.currentStep - 1];
+      const items = state.menu.filter(i => Number(i.step) === state.currentStep);
+      const gridClass = (state.currentStep === 2 || state.currentStep === 5) ? 'grid-3' : 'grid-2';
+
+      let gridHtml = items.map(item => {
+        if (state.currentStep === 5) {
+          const isSel = state.draft.options.indexOf(item.name) !== -1;
+          return `
+            <button class="choice-btn ${isSel ? 'multi-selected' : ''}" onclick="toggleOption('${escapeAttr(item.name)}')">
+              <span class="check-mark">✓</span>
+              <div class="choice-icon">${getMenuGraphic(item)}</div>
+              <div class="choice-label">${escapeHtml(item.name)}</div>
+            </button>`;
+        } else if (state.currentStep === 7) {
+          const isSel = state.draft.price === Number(item.price) && state.draft.priceLabel === item.name;
+          return `
+            <button class="choice-btn price-btn ${isSel ? 'selected' : ''}" onclick="selectPrice('${escapeAttr(item.name)}', ${Number(item.price)})">
+              <span class="check-mark">✓</span>
+              <div class="choice-icon">${getMenuGraphic(item)}</div>
+              <div class="choice-label">${escapeHtml(item.name)}</div>
+              <div class="choice-sub">${Number(item.price)} บาท</div>
+            </button>`;
+        } else {
+          const isSel = state.draft[meta.key] === item.name;
+          return `
+            <button class="choice-btn ${isSel ? 'selected' : ''}" onclick="selectSingle('${meta.key}', '${escapeAttr(item.name)}')">
+              <span class="check-mark">✓</span>
+              <div class="choice-icon">${getMenuGraphic(item)}</div>
+              <div class="choice-label">${escapeHtml(item.name)}</div>
+            </button>`;
+        }
+      }).join('');
+
+      let reviewHtml = '';
+      if (state.currentStep === 7 && state.draft.price !== null) {
+        reviewHtml = `
+          <div class="review-box">
+            <div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">โต๊ะ ${escapeHtml(state.tableNo)} • รายการที่เลือก</div>
+              <div class="review-text">${escapeHtml(buildSummary(state.draft))}</div>
+            </div>
+            <div class="review-price">${state.draft.price} ฿</div>
+          </div>`;
+      }
+
+      let footerHtml = `<div class="footer-btns">`;
+      if (state.currentStep > 1) {
+        footerHtml += `<button class="btn btn-back" onclick="prevStep()">← ย้อนกลับ</button>`;
+      }
+      if (state.currentStep === 5) {
+        footerHtml += `<button class="btn btn-next" onclick="nextFromOptions()">ถัดไป →</button>`;
+      } else if (state.currentStep === 7) {
+        footerHtml += `<button class="btn btn-confirm" ${state.draft.price === null ? 'disabled' : ''} onclick="submitOrder()">✓ ยืนยันสั่งอาหาร</button>`;
+      }
+      footerHtml += `</div>`;
+
+      card.innerHTML = `
+        <div class="step-progress">${progHtml}</div>
+        <div class="selection-strip">
+          ${chips.length ? chips.map(c => `<span class="sel-chip">${escapeHtml(c)}</span>`).join('') : '<span style="color:var(--text-muted);font-size:14px;">กดเลือกเมนูด้านล่างได้เลยค่ะ</span>'}
+        </div>
+        <div class="card-body">
+          <h2 class="step-title"><span>${meta.title}</span><span class="step-hint">${meta.hint}</span></h2>
+          <div class="${gridClass}">${gridHtml}</div>
+          ${reviewHtml}
+          ${footerHtml}
+        </div>`;
+
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const sec = document.getElementById('recentSection');
+      const list = document.getElementById('recentList');
+      if (!state.recentOrders.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      list.innerHTML = state.recentOrders.map(o => `
+        <div class="recent-item">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--primary-dark);">โต๊ะ ${escapeHtml(o.tableNo)} • คิว #${o.queueNo} • ${String(o.orderTime || '').slice(0,5)} น.</div>
+            <div style="font-size:15px;font-weight:700;">${escapeHtml(o.displaySummary)}</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;white-space:nowrap;">${o.price} ฿</div>
+        </div>`).join('');
+    }
+
+    function isStepDone(step) {
+      if (step === 1) return !!state.draft.meat;
+      if (step === 2) return !!state.draft.noodle;
+      if (step === 3) return !!state.draft.broth;
+      if (step === 4) return !!state.draft.tomyum;
+      if (step === 5) return state.draft.options.length > 0;
+      if (step === 6) return !!state.draft.container;
+      if (step === 7) return state.draft.price !== null;
+      return false;
+    }
+
+    function getMaxStep() {
+      for (let s = 1; s <= 7; s++) { if (!isStepDone(s)) return s; }
+      return 7;
+    }
+
+    function goStep(s) { state.currentStep = s; render(); }
+    function prevStep() { if (state.currentStep > 1) { state.currentStep--; render(); } }
+    function selectSingle(key, val) {
+      state.draft[key] = val;
+      if (state.currentStep < 7) state.currentStep++;
+      render();
+    }
+    function toggleOption(name) {
+      if (name === 'ไม่เลือก') {
+        state.draft.options = ['ไม่เลือก'];
+        state.currentStep = 6;
+      } else {
+        state.draft.options = state.draft.options.filter(o => o !== 'ไม่เลือก');
+        const idx = state.draft.options.indexOf(name);
+        if (idx >= 0) state.draft.options.splice(idx, 1);
+        else state.draft.options.push(name);
+      }
+      render();
+    }
+    function nextFromOptions() {
+      if (!state.draft.options.length) state.draft.options = ['ไม่เลือก'];
+      state.currentStep = 6;
+      render();
+    }
+    function selectPrice(label, price) {
+      state.draft.priceLabel = label;
+      state.draft.price = Number(price);
+      render();
+    }
+    function orderAnother() {
+      state.lastSubmitted = null;
+      state.draft = emptyDraft();
+      state.currentStep = 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function submitOrder() {
+      if (state.draft.price === null || !state.tableNo) return;
+      const thaiNow = getThaiNowParts();
+      const filteredOpts = state.draft.options.filter(o => o && o !== 'ไม่เลือก');
+      const summary = buildSummary({ ...state.draft, options: filteredOpts });
+
+      if (USE_SUPABASE) {
+        showLoading(true, 'กำลังส่งออเดอร์...');
+        try {
+          const { data: qData, error: qErr } = await sb
+            .from('orders')
+            .select('queue_no')
+            .eq('order_date', thaiNow.date)
+            .order('queue_no', { ascending: false })
+            .limit(1);
+          if (qErr) throw qErr;
+
+          const queueNo = (qData && qData.length > 0 ? Number(qData[0].queue_no || 0) : 0) + 1;
+          const orderId = 'ND-' + thaiNow.compact + '-' + String(queueNo).padStart(3, '0');
+
+          const { data: inserted, error: insErr } = await sb
+            .from('orders')
+            .insert({
+              order_id: orderId,
+              queue_no: queueNo,
+              order_date: thaiNow.date,
+              order_time: thaiNow.time,
+              meat: state.draft.meat,
+              noodle: state.draft.noodle,
+              broth: state.draft.broth,
+              tomyum: state.draft.tomyum || 'ไม่ต้มยำ',
+              options: filteredOpts,
+              container: state.draft.container,
+              price_label: state.draft.priceLabel,
+              price: Number(state.draft.price),
+              display_summary: summary,
+              status: 'TODO',
+              table_no: String(state.tableNo),
+              order_source: 'QR',
+              done_time: '',
+              paid_time: '',
+              payment_method: ''
+            })
+            .select()
+            .single();
+          if (insErr) throw insErr;
+
+          const doneOrder = {
+            orderId: inserted.order_id,
+            queueNo: inserted.queue_no,
+            orderTime: inserted.order_time,
+            tableNo: inserted.table_no,
+            displaySummary: inserted.display_summary,
+            price: Number(inserted.price)
+          };
+          state.lastSubmitted = doneOrder;
+          state.recentOrders.unshift(doneOrder);
+          saveSessionOrders();
+          showLoading(false);
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          showLoading(false);
+          console.error(err);
+          showToast('ส่งออเดอร์ไม่สำเร็จ: ' + (err.message || err));
+        }
+      } else {
+        const MOCK_KEY = 'noodle_shop_web_mock_orders_v1';
+        let all = [];
+        try { all = JSON.parse(localStorage.getItem(MOCK_KEY) || '[]'); } catch (e) {}
+        const queueNo = all.filter(o => o.orderDate === thaiNow.date).reduce((m, o) => Math.max(m, o.queueNo || 0), 0) + 1;
+        const mockOrder = {
+          orderId: 'MOCK-' + Date.now() + '-' + queueNo,
+          queueNo,
+          orderDate: thaiNow.date,
+          orderTime: thaiNow.time,
+          meat: state.draft.meat,
+          noodle: state.draft.noodle,
+          broth: state.draft.broth,
+          tomyum: state.draft.tomyum || 'ไม่ต้มยำ',
+          options: filteredOpts,
+          container: state.draft.container,
+          priceLabel: state.draft.priceLabel,
+          price: Number(state.draft.price),
+          displaySummary: summary,
+          status: 'TODO',
+          tableNo: String(state.tableNo),
+          orderSource: 'QR',
+          doneTime: '',
+          paidTime: '',
+          paymentMethod: ''
+        };
+        all.push(mockOrder);
+        try { localStorage.setItem(MOCK_KEY, JSON.stringify(all)); } catch (e) {}
+        state.lastSubmitted = mockOrder;
+        state.recentOrders.unshift(mockOrder);
+        saveSessionOrders();
+        render();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

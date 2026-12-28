@@ -169,6 +169,45 @@
       color: var(--primary-dark);
     }
 
+    .table-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #F59E0B;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .qr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #DBEAFE;
+      color: #1E40AF;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .table-select {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #FFF;
+      color: var(--text);
+      min-height: 40px;
+    }
+
     .nav-tools {
       display: flex;
       align-items: center;
@@ -1325,6 +1364,7 @@
     </nav>
 
     <div class="nav-tools">
+      <a class="icon-btn" href="./qr.html" title="จัดการ/พิมพ์ QR Code โต๊ะ" style="text-decoration:none;">📱</a>
       <button class="icon-btn" id="soundToggle" onclick="toggleSound()" title="เปิด/ปิดเสียง">🔊</button>
       <button class="icon-btn" onclick="manualRefresh()" title="รีเฟรชข้อมูล">🔄</button>
     </div>
@@ -1338,7 +1378,12 @@
         <div class="panel">
           <div class="panel-header">
             <h2 class="panel-title">📋 สั่งก๋วยเตี๋ยว (ทีละขั้น)</h2>
-            <button class="btn-reset" onclick="resetWizard()">เริ่มใหม่</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select id="staffTableSelect" class="table-select" title="เลือกโต๊ะ (ไม่บังคับ)">
+                <option value="">ไม่ระบุโต๊ะ</option>
+              </select>
+              <button class="btn-reset" onclick="resetWizard()">เริ่มใหม่</button>
+            </div>
           </div>
 
           <div class="step-progress" id="stepProgress"></div>
@@ -1827,10 +1872,75 @@
         price: Number(row.price || 0),
         displaySummary: row.display_summary || '',
         status: String(row.status || 'TODO').toUpperCase(),
+        tableNo: String(row.table_no || ''),
+        orderSource: String(row.order_source || 'STAFF'),
         doneTime: row.done_time || '',
         paidTime: row.paid_time || '',
         paymentMethod: row.payment_method || ''
       };
+    }
+
+    function renderTableOptions(tables) {
+      const sel = document.getElementById('staffTableSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">ไม่ระบุโต๊ะ</option>` +
+        tables.map(t => `<option value="${escapeAttr(String(t.tableNo))}">🪑 ${escapeHtml(t.label)}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function defaultShopTables() {
+      return Array.from({ length: 10 }, (_, i) => ({ tableNo: i + 1, label: 'โต๊ะ ' + (i + 1) }));
+    }
+
+    function orderBadgesHtml(o) {
+      const parts = [];
+      if (o.tableNo) parts.push(`<span class="table-badge">🪑 โต๊ะ ${escapeHtml(o.tableNo)}</span>`);
+      if (o.orderSource === 'QR') parts.push(`<span class="qr-badge">📱 QR</span>`);
+      return parts.join(' ');
+    }
+
+    let realtimeChannel = null;
+    let pollTimer = null;
+
+    function setupRealtime() {
+      if (!USE_SUPABASE) return;
+      try {
+        realtimeChannel = sb.channel('orders-live')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, payload => {
+            const incoming = payload && payload.new ? mapDbOrder(payload.new) : null;
+            if (incoming && incoming.status === 'TODO' && !state.todoOrders.some(o => o.orderId === incoming.orderId)) {
+              state.todoOrders.push(incoming);
+              state.todoOrders.sort((a, b) => (a.orderDate + ' ' + a.orderTime).localeCompare(b.orderDate + ' ' + b.orderTime) || (a.queueNo - b.queueNo));
+              playBeep('confirm');
+              renderAll();
+              const tblText = incoming.tableNo ? (' โต๊ะ ' + incoming.tableNo) : '';
+              showToast('🔔 มีออเดอร์ใหม่!' + tblText + ' คิว #' + incoming.queueNo);
+            }
+          })
+          .subscribe();
+      } catch (e) {
+        console.warn('Realtime fallback to polling:', e);
+      }
+
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (!USE_SUPABASE) return;
+        try {
+          const paidDate = document.getElementById('paidDatePicker').value || state.today;
+          const prevTodoIds = new Set(state.todoOrders.map(o => o.orderId));
+          const ordersRes = await fetchActiveOrdersFromSupabase(paidDate);
+          const hasNew = ordersRes.todoOrders.some(o => !prevTodoIds.has(o.orderId));
+          state.todoOrders = ordersRes.todoOrders;
+          state.doneOrders = ordersRes.doneOrders;
+          state.paidOrders = ordersRes.paidOrders;
+          if (hasNew) {
+            playBeep('confirm');
+            showToast('🔔 มีออเดอร์ใหม่เข้าคิวแล้ว!');
+          }
+          renderAll();
+        } catch (e) {}
+      }, 15000);
     }
 
     function mapDbMenu(row) {
@@ -1907,13 +2017,17 @@
       if (USE_SUPABASE) {
         showLoading(true, 'กำลังเชื่อมต่อ Supabase...');
         try {
-          const [menuRes, ordersRes] = await Promise.all([
+          const [menuRes, ordersRes, tblRes] = await Promise.all([
             sb.from('menu_options')
               .select('*')
               .eq('active', true)
               .order('step', { ascending: true })
               .order('sort_order', { ascending: true }),
-            fetchActiveOrdersFromSupabase(state.today)
+            fetchActiveOrdersFromSupabase(state.today),
+            sb.from('shop_tables')
+              .select('*')
+              .eq('active', true)
+              .order('table_no', { ascending: true })
           ]);
 
           if (menuRes.error) throw menuRes.error;
@@ -1921,19 +2035,26 @@
           state.menu = (menuRes.data && menuRes.data.length)
             ? menuRes.data.map(mapDbMenu)
             : DEFAULT_MENU.slice();
+          const tables = (!tblRes.error && tblRes.data && tblRes.data.length)
+            ? tblRes.data.map(r => ({ tableNo: Number(r.table_no), label: r.label || ('โต๊ะ ' + r.table_no) }))
+            : defaultShopTables();
+          renderTableOptions(tables);
           state.todoOrders = ordersRes.todoOrders;
           state.doneOrders = ordersRes.doneOrders;
           state.paidOrders = ordersRes.paidOrders;
           showLoading(false);
           renderAll();
+          setupRealtime();
         } catch (err) {
           showLoading(false);
           console.error('Supabase init error:', err);
           showToast('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + (err.message || err));
+          renderTableOptions(defaultShopTables());
           renderAll();
         }
       } else {
         document.getElementById('demoBanner').style.display = 'block';
+        renderTableOptions(defaultShopTables());
         const all = loadMockAll();
         syncLocalFromAll(all, state.today);
         renderAll();
@@ -2289,6 +2410,9 @@
           const orderId = 'ND-' + thaiNow.compact + '-' + String(queueNo).padStart(3, '0');
           const summary = buildSummary(payload);
 
+          const tableSelectEl = document.getElementById('staffTableSelect');
+          const tableNoVal = tableSelectEl ? String(tableSelectEl.value || '').trim() : '';
+
           const { data: inserted, error: insErr } = await sb
             .from('orders')
             .insert({
@@ -2306,6 +2430,8 @@
               price: payload.price,
               display_summary: summary,
               status: 'TODO',
+              table_no: tableNoVal,
+              order_source: 'STAFF',
               done_time: '',
               paid_time: '',
               payment_method: ''
@@ -2317,10 +2443,13 @@
 
           const newOrder = mapDbOrder(inserted);
           state.today = thaiNow.date;
-          state.todoOrders.push(newOrder);
+          if (!state.todoOrders.some(o => o.orderId === newOrder.orderId)) {
+            state.todoOrders.push(newOrder);
+          }
           playBeep('confirm');
           state.draft = emptyDraft();
           state.currentStep = 1;
+          if (tableSelectEl) tableSelectEl.value = '';
           showLoading(false);
           renderAll();
           showToast('เพิ่มคิว #' + newOrder.queueNo + ' เรียบร้อยแล้ว');
@@ -2334,6 +2463,8 @@
         const today = thaiNow.date;
         const maxQ = all.filter(o => o.orderDate === today).reduce((m, o) => Math.max(m, o.queueNo || 0), 0);
         const queueNo = maxQ + 1;
+        const tableSelectEl = document.getElementById('staffTableSelect');
+        const tableNoVal = tableSelectEl ? String(tableSelectEl.value || '').trim() : '';
         const newOrder = {
           orderId: 'MOCK-' + Date.now() + '-' + queueNo,
           queueNo: queueNo,
@@ -2349,6 +2480,8 @@
           price: payload.price,
           displaySummary: buildSummary(payload),
           status: 'TODO',
+          tableNo: tableNoVal,
+          orderSource: 'STAFF',
           doneTime: '',
           paidTime: '',
           paymentMethod: ''
@@ -2359,6 +2492,7 @@
         playBeep('confirm');
         state.draft = emptyDraft();
         state.currentStep = 1;
+        if (tableSelectEl) tableSelectEl.value = '';
         renderAll();
         showToast('เพิ่มคิว #' + queueNo + ' เรียบร้อยแล้ว');
       }
@@ -2385,7 +2519,10 @@
         return `
           <div class="order-card ${isFirst ? 'first-in-queue' : ''}">
             <div class="order-card-top">
-              <span class="queue-badge">${isFirst ? '▶ ทำชามนี้ก่อน ' : ''}คิว #${o.queueNo}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="queue-badge">${isFirst ? '▶ ทำชามนี้ก่อน ' : ''}คิว #${o.queueNo}</span>
+                ${orderBadgesHtml(o)}
+              </div>
               <span class="order-time">สั่ง ${shortTime(o.orderTime)}</span>
             </div>
             <div class="order-summary-text">${escapeHtml(summary)}</div>
@@ -2555,7 +2692,10 @@
           return `
             <div class="order-card ${isFirst ? 'first-in-queue' : ''}">
               <div class="order-card-top">
-                <span class="queue-badge">คิว #${o.queueNo}</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="queue-badge">คิว #${o.queueNo}</span>
+                  ${orderBadgesHtml(o)}
+                </div>
                 <span class="order-price-tag">${Number(o.price)} บาท</span>
               </div>
               <div class="order-summary-text">${escapeHtml(summary)}</div>
@@ -2602,7 +2742,7 @@
                 <span style="font-weight:800;font-size:18px;color:var(--primary-dark);">${Number(o.price)} ฿</span>
               </div>
               <div style="font-size:18px;font-weight:700;line-height:1.35;margin:4px 0;">
-                #${o.queueNo} ${escapeHtml(summary)}
+                #${o.queueNo} ${o.tableNo ? `<span class="table-badge" style="font-size:13px;padding:2px 8px;">🪑 โต๊ะ ${escapeHtml(o.tableNo)}</span> ` : ''}${escapeHtml(summary)}
               </div>
               <div class="order-time">จ่ายเวลา ${shortTime(o.paidTime || o.orderTime)}</div>
             </div>`;
@@ -2620,7 +2760,8 @@
       pill.textContent = (method === 'เงินสด' ? '💵 ' : '📱 ') + method;
       pill.className = 'modal-header-pill ' + (method === 'เงินสด' ? 'cash' : 'transfer');
 
-      document.getElementById('payModalSummary').textContent = 'คิว #' + order.queueNo + ' : ' + (order.displaySummary || buildSummary(order));
+      const tblPrefix = order.tableNo ? ('โต๊ะ ' + order.tableNo + ' • ') : '';
+      document.getElementById('payModalSummary').textContent = tblPrefix + 'คิว #' + order.queueNo + ' : ' + (order.displaySummary || buildSummary(order));
       document.getElementById('payModalPrice').textContent = Number(order.price) + ' บาท';
       document.getElementById('payModalConfirmBtn').style.background = method === 'เงินสด' ? 'var(--green)' : 'var(--blue)';
       document.getElementById('payModal').classList.add('open');

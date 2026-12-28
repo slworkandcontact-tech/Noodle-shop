@@ -20,12 +20,18 @@ create table if not exists public.orders (
   price numeric(10, 2) not null default 0,
   display_summary text not null default '',
   status text not null default 'TODO' check (status in ('TODO', 'DONE', 'PAID', 'CANCELLED')),
+  table_no text not null default '',
+  order_source text not null default 'STAFF' check (order_source in ('STAFF', 'QR')),
   done_time text not null default '',
   paid_time text not null default '',
   payment_method text not null default '' check (payment_method in ('', 'เงินสด', 'โอน')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- กรณีสร้างตาราง orders ไปแล้วก่อนหน้านี้ ให้เพิ่มคอลัมน์โต๊ะและแหล่งที่มาของออเดอร์อัตโนมัติ
+alter table public.orders add column if not exists table_no text not null default '';
+alter table public.orders add column if not exists order_source text not null default 'STAFF';
 
 -- ดัชนีช่วยให้ค้นหาคิวและสรุปยอด Dashboard ได้เร็ว
 create index if not exists idx_orders_status on public.orders (status);
@@ -64,6 +70,28 @@ create table if not exists public.menu_options (
 );
 
 create index if not exists idx_menu_step_sort on public.menu_options (step, sort_order);
+
+-- 2.1) ตารางหมายเลขโต๊ะสำหรับสั่งผ่าน QR Code (เริ่มต้น 10 โต๊ะ เพิ่มได้ในอนาคต)
+create table if not exists public.shop_tables (
+  table_no integer primary key,
+  label text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+insert into public.shop_tables (table_no, label, active)
+values
+  (1, 'โต๊ะ 1', true),
+  (2, 'โต๊ะ 2', true),
+  (3, 'โต๊ะ 3', true),
+  (4, 'โต๊ะ 4', true),
+  (5, 'โต๊ะ 5', true),
+  (6, 'โต๊ะ 6', true),
+  (7, 'โต๊ะ 7', true),
+  (8, 'โต๊ะ 8', true),
+  (9, 'โต๊ะ 9', true),
+  (10, 'โต๊ะ 10', true)
+on conflict (table_no) do nothing;
 
 -- 3) ข้อมูลเมนูเริ่มต้น (รวม "เส้นมาม่า" แล้ว)
 insert into public.menu_options (step, category, name, icon, price, sort_order, active, image_url)
@@ -110,11 +138,13 @@ on conflict (step, category, name) do nothing;
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on table public.orders to anon, authenticated;
 grant select on table public.menu_options to anon, authenticated;
+grant select, insert, update, delete on table public.shop_tables to anon, authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- หมายเหตุ: หากต้องการเพิ่มความปลอดภัยในอนาคต สามารถเปิดใช้ Supabase Auth และจำกัดสิทธิ์เฉพาะผู้ใช้ที่ล็อกอินได้
 alter table public.orders enable row level security;
 alter table public.menu_options enable row level security;
+alter table public.shop_tables enable row level security;
 
 drop policy if exists "orders_anon_all" on public.orders;
 create policy "orders_anon_all"
@@ -130,3 +160,20 @@ create policy "menu_options_anon_read"
   for select
   to anon, authenticated
   using (true);
+
+drop policy if exists "shop_tables_anon_all" on public.shop_tables;
+create policy "shop_tables_anon_all"
+  on public.shop_tables
+  for all
+  to anon, authenticated
+  using (true)
+  with check (true);
+
+-- เปิด Realtime ให้ตาราง orders (เมื่อลูกค้าสั่งจากมือถือ จะเด้งขึ้นหน้าจอร้านทันที)
+do $$
+begin
+  alter publication supabase_realtime add table public.orders;
+exception
+  when duplicate_object then null;
+end;
+$$;
